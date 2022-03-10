@@ -1,0 +1,2 @@
+class IDirectMessageSettings():
+    messageReceiver: str;

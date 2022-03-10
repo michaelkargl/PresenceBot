@@ -1,0 +1,5 @@
+Flask
+swagger-ui-py
+flask-debugtoolbar
+python-configuration
+requests

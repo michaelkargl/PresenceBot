@@ -1,0 +1,4 @@
+# After modifying a gitignored file you will have to clear it from the git cache
+# git rm -r --cached <file>
+config/*
+.secrets/*
