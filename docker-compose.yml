@@ -1,23 +1,55 @@
-version: "3"
 networks:
   presence-bot-net:
     driver: bridge
 
 secrets:
+  messenger_api_secrets:
+    file: ./messenger-api/.secrets/messenger_api_secrets.json
+  presence-bot_secrets:
+    file: ./presence-bot/.secrets/presence-bot_secrets.json
   presence_api_secrets:
-    file: ./.secrets/presence_api_secrets.json
+    file: ./presence-api/.secrets/presence_api_secrets.json
 
 services:
   presence-api:
-    build: .
+    build: ./presence-api/.
     image: presence-api:latest
-    container_name: presece-api
-    ports:
-      - 5000:5000
-    restart: always
+    container_name: presence-api
+    restart: "always"
     secrets:
-      - presence_api_secrets
+        - presence_api_secrets
+    networks:
+      - presence-bot-net
+  
+  messenger-api:
+    build: ./messenger-api/.
+    image: messenger-api:latest
+    container_name: messenger-api
+    ports:
+      - 5001:5001
+    restart: "always"
+    secrets:
+      - messenger_api_secrets
     networks:
       - presence-bot-net
     environment:
-      - SECRET_FILE=/run/secrets/presence_api_secrets
+      - SECRET_FILE=/run/secrets/messenger_api_secrets
+      - CONF_DEBUG_ENABLE_BIT=1
+  
+  presence-bot:
+    build: ./presence-bot/.
+    image: presence-bot:latest
+    container_name: presence-bot
+    restart: "on-failure"
+    secrets:
+      - presence-bot_secrets
+    networks:
+      - presence-bot-net
+    environment:
+      - SECRET_FILE=/run/secrets/presence-bot_secrets
+      - CONF_Api_MessengerApi_BaseUrl=messenger-api:5001
+      - CONF_Api_PresenceApi_BaseUrl=presence-api:5000
+      - CONF_PresenceBot_DectionCycleIntervalSeconds=600
+    depends_on:
+      - messenger-api
+      - presence-api

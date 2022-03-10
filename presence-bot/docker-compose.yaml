@@ -1,0 +1,21 @@
+version: "3"
+networks:
+  presence-bot-net:
+    driver: bridge
+
+secrets:
+  presence-bot_secrets:
+    file: ./.secrets/presence-bot_secrets.json
+
+services:
+  presence-bot:
+    build: .
+    image: presence-bot:latest
+    container_name: presence-bot
+    restart: always
+    secrets:
+      - presence-bot_secrets
+    networks:
+      - presence-bot-net
+    environment:
+      - SECRET_FILE=/run/secrets/presence-bot_secrets

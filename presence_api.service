@@ -1,0 +1,14 @@
+[Unit]
+Description=Presence API
+After=multi-user.target network.target
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/root/presence_bot/api/bootstrap.sh
+StandardInput=tty-force
+StandardOutput=file:/var/log/presence_api.log
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

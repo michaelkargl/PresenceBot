@@ -1,0 +1,15 @@
+[Unit]
+Description=Presence Bot Service
+After=presence_api.service mosquitto.service
+Requires=presence_api.service mosquitto.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /root/presence_bot/access.py
+StandardInput=tty-force
+StandardOutput=file:/var/log/presence.log
+
+[Install]
+WantedBy=multi-user.target
