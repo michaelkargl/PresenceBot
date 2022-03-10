@@ -30,3 +30,7 @@ def health():
 @app.errorhandler(HTTPException)
 def handle_http_exception(exception: HTTPException):
     return (exception.description, exception.code);
+
+@app.errorhandler(Exception)
+def handle_http_exception(exception: Exception):
+    return (str(exception), 500);

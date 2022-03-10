@@ -36,7 +36,7 @@ class TestEmployeeController(unittest.TestCase):
         self._then_http_response_data_equals(b'4');
 
     def test_presence_returns_500_if_unknown_exceptions_thrown(self):
-        def raising_function(_):  raise NotImplementedError();
+        def raising_function(_):  raise Exception();
         self._given_access_system();
         self._with_get_employee_count_function(raising_function);
         self._given_employee_controller(request_handler_error_catching=True);
@@ -52,7 +52,7 @@ class TestEmployeeController(unittest.TestCase):
         self._then_http_response_status(HTTPStatus.REQUEST_TIMEOUT);
     
     def test_presence_does_not_respond_with_employeecount_json_dump_on_error(self):
-        def raising_function(_):  raise NotImplementedError();
+        def raising_function(_):  raise Exception();
         self._given_access_system();
         self._with_get_employee_count_function(raising_function);
         self._given_employee_controller(request_handler_error_catching=True);
