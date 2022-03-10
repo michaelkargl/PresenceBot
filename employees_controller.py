@@ -12,15 +12,15 @@ from exceptions.connection_timeout_error import ConnectionTimeoutException
 
 _settings = import_settings('/run/secrets/presence_api_secrets')
 
-# _access_system: ICentralAccessSystem = RandomCentralAccessSystem(0, 30);
-_access_system: ICentralAccessSystem = DomGeniusService(_settings);
+_access_system: ICentralAccessSystem = RandomCentralAccessSystem(0, 30);
+# _access_system: ICentralAccessSystem = DomGeniusService(_settings);
 
 app = Flask(__name__);
 
 @app.route('/presence')
 def presence():
     count = _access_system.getEmployeeCount(date.today());
-    return json.dumps(count);
+    return json.dumps(count);   
 
 @app.route('/presence/random')
 def health():

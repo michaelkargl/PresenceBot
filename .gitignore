@@ -1,3 +1,8 @@
+# After modifying a gitignored file you will have to clear it from the git cache
+# git rm -r --cached *
+**/.secrets
+
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
