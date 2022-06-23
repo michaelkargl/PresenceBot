@@ -33,7 +33,7 @@ paths:
           description: OK
 
   /send/flow:
-    get:
+    post:
       summary: Sends a JSON message to the configured powerautomate flow
       produces:
         - application/text
@@ -67,7 +67,7 @@ paths:
             type: string
     
   /send/forms:
-    get:
+    post:
       summary: Sends a freetext message to microsoft forms
       produces:
         - application/text
