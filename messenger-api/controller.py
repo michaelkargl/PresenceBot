@@ -15,7 +15,7 @@ def configure_toolbar(app: Flask):
 
 def configure_swagger(app: Flask):
     from swagger_ui import api_doc;
-    api_doc(app, config_path='config/swagger_spec.yaml', url_prefix='/swagger', editor=True)
+    api_doc(app, config_path='openapi/openapi_spec.yaml', url_prefix='/swagger', editor=True)
 
 
 app = Flask(__name__);

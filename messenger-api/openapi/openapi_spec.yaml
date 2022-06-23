@@ -1,0 +1,85 @@
+swagger: '2.0'
+schemes:
+  - http
+basePath: /
+info:
+  version: 1.0.0
+  title: Messenger API
+tags:
+  - name: default
+    description: default tag
+
+# https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+paths:
+  /:
+    get:
+      summary: Redirects to swagger
+      responses:
+        '302':
+          description: Found
+
+  /swagger:
+    get:
+      summary: Opens swagger ui
+      responses:
+        '200':
+          description: OK
+      
+  /swagger/editor:
+    get:
+      summary: Opens swagger editor
+      responses:
+        '200':
+          description: OK
+
+  /send/flow:
+    get:
+      summary: Sends a JSON message to the configured powerautomate flow
+      produces:
+        - application/text
+      responses:
+        '200':
+          description: OK
+          schema:
+            example: '[{ "n": "Employees", "u": "Employees", "v": -1 }]'
+      parameters:
+        - in: body
+          name: payload
+          description: The message to send
+          schema:
+            type: string
+
+  /stdout:
+    post:
+      summary: Sends a JSON message to server stdout
+      produces:
+        - application/text
+      responses:
+        '200':
+          description: OK
+          schema:
+            example: '[{ "n": "Employees", "u": "Employees", "v": -1 }]'
+      parameters:
+        - in: body
+          name: payload
+          description: The message to send
+          schema:
+            type: string
+    
+  /send/forms:
+    get:
+      summary: Sends a freetext message to microsoft forms
+      produces:
+        - application/text
+      responses:
+        '200':
+          description: OK
+          schema: 
+            example: '[{ "n": "Employees", "u": "Employees", "v": -1 }]'
+      parameters:
+        - in: body
+          name: payload
+          description: The message to send
+          schema:
+            type: string
+
