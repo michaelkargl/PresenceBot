@@ -32,5 +32,5 @@ Configuration is done in cascading  layers. If a value can't be found, the layer
 The application exposes a `/health` endpoint to check the services availability.
 
 ```sh
-curl --request GET http://10.198.32.58:5000/presence
+curl --request GET http://presence-bot.local:5000/presence
 ```
