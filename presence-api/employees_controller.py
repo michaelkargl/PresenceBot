@@ -1,7 +1,6 @@
 import json
 from datetime import date
 from flask import Flask
-from flask.typing import GenericException
 from werkzeug import exceptions
 from werkzeug.exceptions import HTTPException
 from access_system.central_access_system import ICentralAccessSystem
