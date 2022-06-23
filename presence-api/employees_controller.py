@@ -22,7 +22,7 @@ def presence():
     count = _access_system.getEmployeeCount(date.today());
     return json.dumps(count);
 
-@app.route('/presence/random')
+@app.route('/health')
 def health():
     count = RandomCentralAccessSystem(0, 30).getEmployeeCount(date.today());
     return json.dumps(count);
