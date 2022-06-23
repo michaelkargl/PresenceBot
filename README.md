@@ -1,5 +1,30 @@
 # Presence Bot
 
+## Requirements
+
+1. python3
+1. docker compose
+
+## Services
+
+Each service produces their own README files
+1. [messenger-api](./messenger-api/README.md)
+1. [presence-api](./presence-api/README.md)
+1. [presence-bot](./presence-bot/README.md)
+
+
+## Running
+
+The set of services is orchestrated using `docker-compose`
+
+```sh
+./start.sh
+```
+
+## Health
+
+During execution the application writes logs into the [`logs`](./logs/README.md) folder. The logs are rotated each week.
+
 ## Setup
 
 At the moment, the setup is documented in an external wiki

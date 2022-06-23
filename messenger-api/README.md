@@ -1,4 +1,4 @@
-# Presence API
+# Messenger API
 
 ## Requirements
 

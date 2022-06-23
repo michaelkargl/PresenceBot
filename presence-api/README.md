@@ -16,9 +16,15 @@ Configuration is done in cascading  layers. If a value can't be found, the layer
 
 ## Startup
 
+The presence-bot service is highly dependant on the availability of other services
+- Presence API
+- Messenger API
+
+and is therefore not executable as a standalone server. To see the the presence-bot service in action, you will have to use the root-level script
+
+
 ```sh
-# run containerized
-./run-container.sh
+cd .. && ./start.sh
 ```
 
 ## Tests
@@ -32,5 +38,5 @@ Configuration is done in cascading  layers. If a value can't be found, the layer
 The application exposes a `/health` endpoint to check the services availability.
 
 ```sh
-curl --request GET http://presence-bot.local:5000/presence
+tail -n100 log_week??.log
 ```

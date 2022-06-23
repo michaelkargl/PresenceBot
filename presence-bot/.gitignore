@@ -2,3 +2,6 @@
 # git rm -r --cached <file>
 config/*
 .secrets/*
+
+## Allow
+!.secrets/*.template.json
