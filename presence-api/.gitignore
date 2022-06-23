@@ -1,3 +1,9 @@
 # After modifying a gitignored file you will have to clear it from the git cache
 # git rm -r --cached *
-**/.secrets
+
+# Ignore
+**/.secrets/*
+
+
+## Allow
+!**/.secrets/*.template.json
