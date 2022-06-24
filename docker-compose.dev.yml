@@ -1,0 +1,19 @@
+services:
+  messenger-api:
+    ports:
+      - 5001:5001
+
+  presence-api:
+    ports:
+      - 5000:5000  
+
+  presence-broker:
+    ports:
+      - 18083:18083
+      - 18883:1883
+  
+  presence-bot:
+    environment:
+      - CONF_Api_MessengerApi_Resource_SendMessage=/stdout
+      - CONF_Api_PresenceApi_Actions_GetEmployeeCount=/health
+      - CONF_PresenceBot_DectionCycleIntervalSeconds=5

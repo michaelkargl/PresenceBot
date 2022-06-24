@@ -1,8 +1,10 @@
 from typing import Optional
 from config import Configuration, ConfigurationSet, config_from_env, config_from_json
+from settings.mqtt_settings import IMqttSettings
+from settings.presence_bot_settings import IPresenceBotSettings
 
-
-class ISettings(): pass;
+class ISettings(IMqttSettings, IPresenceBotSettings):
+    pass;
 
 
 # TODO: Fix property casing
@@ -43,15 +45,9 @@ class Settings(ISettings):
     def mqttPassword(self): return self._configuration.get_str('Mqtt.mqttPassword');
     @property
     def mqttDataTopic(self): return self._configuration.get_str('Mqtt.mqttDataTopic');
-    @property
-    def connectionRetryMaxCount(self): return self._configuration.get_int('Mqtt.connectionRetryMaxCount');
-    @property
-    def connectionRetryIntervalSeconds(self): return self._configuration.get_float('Mqtt.connectionRetryIntervalSeconds');
-    @property
-    def connectionTimeoutSeconds(self): return self._configuration.get_int('Mqtt.connectionTimeoutSeconds');
 
 
-def import_settings(secrets_json_path: str, env_var_prefix: Optional[str] = None, env_var_separator: Optional[str] = None):
+def import_settings(secrets_json_path: str, env_var_prefix: Optional[str] = None, env_var_separator: Optional[str] = None) -> ISettings:
     env_var_separator = '_' if not env_var_separator else env_var_separator
     env_var_prefix = 'CONF' if not env_var_prefix else env_var_prefix
 

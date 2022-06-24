@@ -1,5 +1,4 @@
 from datetime import date
-from email import message
 from access_system.central_access_system import ICentralAccessSystem
 from messaging.messaging_service import IMessagingService
 from messaging.message_builder import IMessageBuilder
@@ -40,7 +39,7 @@ class PresenceBotService(IPresenceBotService):
             self._date = date;
             self._reset_state();
 
-        self._logger.debug("Fetching employee count...");
+        self._logger.debug("Fetching employee count from...");
         employeeCount =  self._access_system.getEmployeeCount(date);
         self._logger.debug("Current employee count %i", employeeCount);
         

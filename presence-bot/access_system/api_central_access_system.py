@@ -23,11 +23,11 @@ class ApiCentralAccessSystem(ICentralAccessSystem):
         '''
         method = self._settings.presence_api_endpoint_get_employee_count;
         
-        # print("Invoking GET method {0} on connection {1} with port {2}..".format(
-        #     method,
-        #     self._http_connection.host,
-        #     self._http_connection.port
-        # ));
+        print("Invoking GET method {0} on connection {1} with port {2}..".format(
+            method,
+            self._http_connection.host,
+            self._http_connection.port
+        ));
 
         try:
             # auto connects on request
@@ -39,4 +39,3 @@ class ApiCentralAccessSystem(ICentralAccessSystem):
             self._http_connection.close();
 
         return json.loads(result) if response.status == HTTPStatus.OK.value else -1;
-        # return json.loads(result);
