@@ -1,6 +1,6 @@
 import unittest;
 from typing import Any
-from mqtt.base_mqtt_messaging_service import BaseMqttMessagingService
+from mqtt.base_mqtt_messaging_service import MqttMessagingBase
 from unittest.mock import MagicMock, create_autospec
 from paho.mqtt import client as mqtt_client
 from settings.mqtt_settings import IMqttSettings
@@ -9,7 +9,7 @@ from exceptions.connection_timeout_error import ConnectionTimeoutException;
 class BaseMessagingServiceTest(unittest.TestCase):
     settings: IMqttSettings = None;
     client: mqtt_client.Client = None;
-    baseMqttMessagingService: BaseMqttMessagingService = None;
+    baseMqttMessagingService: MqttMessagingBase = None;
 
     def test_connect_breaksIfAlreadyConnected(self):
         self._given_connected_messaging_service();
@@ -42,9 +42,6 @@ class BaseMessagingServiceTest(unittest.TestCase):
         self.settings.mqttUser = 'test_user';
         self.settings.mqttPassword = 'test_password';
         self.settings.mqttPort = 'test_port';
-        self.settings.connectionRetryIntervalSeconds = 0;
-        self.settings.connectionRetryMaxCount = 0;
-        self.settings.connectionTimeoutSeconds = 0;
 
     def _given_mocked_mqtt_client(self):
         self.client = create_autospec(mqtt_client.Client);
@@ -61,7 +58,7 @@ class BaseMessagingServiceTest(unittest.TestCase):
     def _given_messaging_service(self):
         self.given_mqtt_settings();
         self._given_mocked_mqtt_client();
-        self.baseMqttMessagingService = BaseMqttMessagingService(
+        self.baseMqttMessagingService = MqttMessagingBase(
             self.client,
             self.settings
         );

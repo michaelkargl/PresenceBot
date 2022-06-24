@@ -1,0 +1,9 @@
+{
+    "Mqtt": {
+        "mqttBroker": "localhost",
+        "mqttPort": 18883,
+        "mqttUser": "",
+        "mqttPassword": "",
+        "mqttDataTopic": "presence_bot/presence"
+    }
+}

@@ -4,7 +4,6 @@ from tests.dom_genius_service_test_base import DomGeniusServiceTestBase
 from access_system.dom_genius_service import DomGeniusService
 from requests.sessions import Session
 from typing import List, Dict, Union
-from unittest.mock import Mock
 from datetime import date
 from exceptions.connection_timeout_error import ConnectionTimeoutException
 

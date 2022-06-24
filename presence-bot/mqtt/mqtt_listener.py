@@ -1,6 +1,6 @@
 import time
 import logging;
-from mqtt.base_mqtt_messaging_service import BaseMqttMessagingService
+from mqtt.base_mqtt_messaging_service import MqttMessagingBase
 from settings.mqtt_settings import IMqttSettings
 from paho.mqtt import client as mqtt_client
 from abc import abstractmethod
@@ -13,7 +13,7 @@ class IMqttListener:
     @abstractmethod
     def unlisten(self, topic: str): raise NotImplementedError;
 
-class MqttListener(BaseMqttMessagingService, IMqttListener):
+class MqttListener(MqttMessagingBase, IMqttListener):
     def __init__(self, client: mqtt_client.Client, settings: IMqttSettings):
         super().__init__(client, settings);
         self.logger = logging.getLogger(__name__);

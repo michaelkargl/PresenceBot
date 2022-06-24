@@ -25,16 +25,14 @@ services:
     build: ./messenger-api/.
     image: messenger-api:latest
     container_name: messenger-api
-    ports:
-      - 5001:5001
     restart: "always"
     secrets:
       - messenger_api_secrets
-    networks:
-      - presence-bot-net
     environment:
       - SECRET_FILE=/run/secrets/messenger_api_secrets
       - CONF_DEBUG_ENABLE_BIT=1
+    networks:
+      - presence-bot-net
   
   presence-bot:
     build: ./presence-bot/.
@@ -53,3 +51,12 @@ services:
     depends_on:
       - messenger-api
       - presence-api
+
+  presence-broker:
+    image: emqx:latest
+    container_name: presence-broker
+    restart: "always"
+    volumes:
+      - ./presence-broker.:/mosquitto
+    networks:
+    - presence-bot-net
