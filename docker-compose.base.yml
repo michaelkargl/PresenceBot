@@ -9,6 +9,8 @@ secrets:
     file: ./presence-bot/.secrets/presence-bot_secrets.json
   presence_api_secrets:
     file: ./presence-api/.secrets/presence_api_secrets.json
+  presence-monitor_secrets:
+    file: ./presence-monitor/.secrets/presence-monitor_secrets.json
 
 services:
   presence-api:
@@ -41,8 +43,6 @@ services:
     restart: "on-failure"
     secrets:
       - presence-bot_secrets
-    networks:
-      - presence-bot-net
     environment:
       - SECRET_FILE=/run/secrets/presence-bot_secrets
       - CONF_Api_MessengerApi_BaseUrl=messenger-api:5001
@@ -51,6 +51,9 @@ services:
     depends_on:
       - messenger-api
       - presence-api
+      - presence-broker
+    networks:
+      - presence-bot-net
 
   presence-broker:
     image: emqx:latest
@@ -60,3 +63,15 @@ services:
       - ./presence-broker.:/mosquitto
     networks:
     - presence-bot-net
+  
+  presence-monitor:
+    build: ./presence-monitor/.
+    image: presence-monitor:latest
+    container_name: presence-monitor
+    restart: always
+    secrets:
+      - presence-monitor_secrets
+    depends_on:
+      - presence-broker
+    networks:
+      - presence-bot-net
