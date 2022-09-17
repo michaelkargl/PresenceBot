@@ -9,8 +9,6 @@ secrets:
     file: ./presence-bot/.secrets/presence-bot_secrets.json
   presence_api_secrets:
     file: ./presence-api/.secrets/presence_api_secrets.json
-  presence-monitor_secrets:
-    file: ./presence-monitor/.secrets/presence-monitor_secrets.json
 
 services:
   presence-api:
@@ -69,8 +67,6 @@ services:
     image: presence-monitor:latest
     container_name: presence-monitor
     restart: always
-    secrets:
-      - presence-monitor_secrets
     depends_on:
       - presence-broker
     networks:

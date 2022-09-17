@@ -1,5 +1,11 @@
 # Presence Bot
 
+> This repository contains submodules!
+>
+> ```bash
+> git clone --recurse-submodules <repo>
+> ```
+
 ## Requirements
 
 1. python3
