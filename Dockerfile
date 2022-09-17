@@ -1,5 +1,5 @@
-# FROM python:3
-FROM arm32v7/python:3
+FROM --platform=$BUILDPLATFORM python:3
+# FROM arm32v7/python:3
 
 WORKDIR /usr/src/app
 
