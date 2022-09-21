@@ -1,0 +1,3 @@
+[submodule "presence-monitor"]
+	path = presence-monitor
+	url = https://gitlab.com/ohsnaparts/osasoftworks/zube/presence-monitor.git

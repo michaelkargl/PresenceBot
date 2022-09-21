@@ -1,11 +1,11 @@
 services:
   messenger-api:
     ports:
-      - 5001:5001
+      - 6001:5001
 
   presence-api:
     ports:
-      - 5000:5000  
+      - 6000:5000
 
   presence-broker:
     ports:
