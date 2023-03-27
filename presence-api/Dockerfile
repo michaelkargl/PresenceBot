@@ -1,9 +1,9 @@
 # FROM ubuntu:20.04
 FROM --platform=$BUILDPLATFORM ubuntu:20.04
 
-RUN apt update \
-    && apt -y install python3 python3-pip \
-    && apt -y autoclean
+RUN apt-get update \
+    && apt-get -y install python3 python3-pip \
+    && apt-get -y autoclean
 
 WORKDIR /usr/src/app
 COPY requirements.txt ./
