@@ -71,3 +71,6 @@ services:
       - presence-broker
     networks:
       - presence-bot-net
+    environment:
+      - MqttOptions:Url=mqtt://presence-broker
+      - MqttOptions:Port=1883

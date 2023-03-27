@@ -11,6 +11,7 @@ services:
     ports:
       - 18083:18083
       - 18883:1883
+      - 8083:8083
   
   presence-bot:
     environment:
