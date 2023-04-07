@@ -13,6 +13,8 @@ services:
     image: presence-bot:latest
     container_name: presence-bot
     restart: always
+    ports:
+      - 5002:5002
     secrets:
       - presence-bot_secrets
     networks:
