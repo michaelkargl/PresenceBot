@@ -1,4 +1,4 @@
 class IPresenceBotSettings():
-    dailyLimit: int;
-    warningThreshold: float;
-    dectionCycleIntervalSeconds: float;
+    dailyLimit: int
+    warningThreshold: float
+    detectionCycleIntervalSeconds: float
