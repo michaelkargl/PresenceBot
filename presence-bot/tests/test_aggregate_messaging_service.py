@@ -1,5 +1,5 @@
 from unittest.mock import Mock
-from messaging.aggregate_messaging_service import AggregateMessagingService;
+from messaging.aggregate_messaging_service import AggregateMessagingService
 
 import unittest
 

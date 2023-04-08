@@ -1,9 +1,11 @@
 {
-    "Mqtt": {
-        "mqttBroker": "localhost",
-        "mqttPort": 18883,
-        "mqttUser": "",
-        "mqttPassword": "",
-        "mqttDataTopic": "presence_bot/presence"
+  "Api": {
+    "PresenceApi": {
+      "Actions": {
+        "GetEmployeeCount": "http://localhost:6000/presence"
+      },
+      "MaxRetryCount": 1,
+      "ErrorRetryIntervalSeconds": 60
     }
+  }
 }

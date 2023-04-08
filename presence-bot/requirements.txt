@@ -2,7 +2,5 @@ Flask
 python-configuration
 requests
 kpn-senml ~= 1.0.0
-paho-mqtt ~= 1.0.0
 lxml
 mediatr
-werkzeug

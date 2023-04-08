@@ -3,51 +3,66 @@ from config import Configuration, ConfigurationSet, config_from_env, config_from
 from settings.mqtt_settings import IMqttSettings
 from settings.presence_bot_settings import IPresenceBotSettings
 
+
 class ISettings(IMqttSettings, IPresenceBotSettings):
-    pass;
+    pass
 
 
 # TODO: Fix property casing
 class Settings(ISettings):
-    _configuration: Configuration;
+    _configuration: Configuration
 
     def __init__(self, configuration: Configuration):
-        self._configuration = configuration;
-    
+        self._configuration = configuration
+
     @property
     def dailyLimit(self): return self._configuration.get_int('PresenceBot.DailyLimit');
+
     @property
     def warningThreshold(self): return self._configuration.get_float('PresenceBot.WarningThreshold');
+
     @property
-    def dectionCycleIntervalSeconds(self): return self._configuration.get_float('PresenceBot.DectionCycleIntervalSeconds');
+    def detectionCycleIntervalSeconds(self): return self._configuration.get_float('PresenceBot.DetectionCycleIntervalSeconds')
+
     @property
     def presence_api_base_url(self): return self._configuration.get_str('Api.PresenceApi.BaseUrl');
+
     @property
-    def presence_api_endpoint_get_employee_count(self): return self._configuration.get_str('Api.PresenceApi.Actions.GetEmployeeCount');
+    def presence_api_endpoint_get_employee_count(self): return self._configuration.get_str(
+        'Api.PresenceApi.Actions.GetEmployeeCount')
+
     @property
     def presence_api_max_retry_count(self): return self._configuration.get_int('Api.PresenceApi.MaxRetryCount');
+
     @property
-    def accessSystemErrorRetryIntervalSeconds(self): return self._configuration.get_float('Api.PresenceApi.ErrorRetryIntervalSeconds');
-    
+    def accessSystemErrorRetryIntervalSeconds(self): return self._configuration.get_float(
+        'Api.PresenceApi.ErrorRetryIntervalSeconds');
+
     @property
     def messenger_api_base_url(self): return self._configuration.get_str('Api.MessengerApi.BaseUrl');
+
     @property
-    def messenger_api_method_send_message(self): return self._configuration.get_str('Api.MessengerApi.Resource.SendMessage');
-    
+    def messenger_api_method_send_message(self): return self._configuration.get_str(
+        'Api.MessengerApi.Resource.SendMessage');
 
     @property
     def mqttBroker(self): return self._configuration.get_str('Mqtt.mqttBroker');
+
     @property
     def mqttPort(self): return self._configuration.get_int('Mqtt.mqttPort');
+
     @property
     def mqttUser(self): return self._configuration.get_str('Mqtt.mqttUser');
+
     @property
     def mqttPassword(self): return self._configuration.get_str('Mqtt.mqttPassword');
+
     @property
     def mqttDataTopic(self): return self._configuration.get_str('Mqtt.mqttDataTopic');
 
 
-def import_settings(secrets_json_path: str, env_var_prefix: Optional[str] = None, env_var_separator: Optional[str] = None) -> ISettings:
+def import_settings(secrets_json_path: str, env_var_prefix: Optional[str] = None,
+                    env_var_separator: Optional[str] = None) -> ISettings:
     env_var_separator = '_' if not env_var_separator else env_var_separator
     env_var_prefix = 'CONF' if not env_var_prefix else env_var_prefix
 
@@ -78,4 +93,4 @@ def import_settings(secrets_json_path: str, env_var_prefix: Optional[str] = None
     return Settings(ConfigurationSet(
         config_from_env(prefix=env_var_prefix, separator=env_var_separator),
         config_from_json(secrets_json_path, read_from_file=True),
-    ));
+    ))
