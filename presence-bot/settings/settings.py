@@ -1,10 +1,9 @@
 from typing import Optional
 from config import Configuration, ConfigurationSet, config_from_env, config_from_json
-from settings.mqtt_settings import IMqttSettings
 from settings.presence_bot_settings import IPresenceBotSettings
 
 
-class ISettings(IMqttSettings, IPresenceBotSettings):
+class ISettings(IPresenceBotSettings):
     pass
 
 
@@ -16,27 +15,36 @@ class Settings(ISettings):
         self._configuration = configuration
 
     @property
-    def dailyLimit(self): return self._configuration.get_int('PresenceBot.DailyLimit');
+    def clientSecret(self):
+        return self._configuration.get_str("ClientSecret")
 
     @property
-    def warningThreshold(self): return self._configuration.get_float('PresenceBot.WarningThreshold');
+    def dailyLimit(self):
+        return self._configuration.get_int('PresenceBot.DailyLimit')
 
     @property
-    def detectionCycleIntervalSeconds(self): return self._configuration.get_float('PresenceBot.DetectionCycleIntervalSeconds')
+    def warningThreshold(self):
+        return self._configuration.get_float('PresenceBot.WarningThreshold')
 
     @property
-    def presence_api_base_url(self): return self._configuration.get_str('Api.PresenceApi.BaseUrl');
+    def detectionCycleIntervalSeconds(self):
+        return self._configuration.get_float('PresenceBot.DetectionCycleIntervalSeconds')
 
     @property
-    def presence_api_endpoint_get_employee_count(self): return self._configuration.get_str(
-        'Api.PresenceApi.Actions.GetEmployeeCount')
+    def presence_api_base_url(self):
+        return self._configuration.get_str('Api.PresenceApi.BaseUrl')
 
     @property
-    def presence_api_max_retry_count(self): return self._configuration.get_int('Api.PresenceApi.MaxRetryCount');
+    def presence_api_endpoint_get_employee_count(self):
+        return self._configuration.get_str('Api.PresenceApi.Actions.GetEmployeeCount')
 
     @property
-    def accessSystemErrorRetryIntervalSeconds(self): return self._configuration.get_float(
-        'Api.PresenceApi.ErrorRetryIntervalSeconds');
+    def presence_api_max_retry_count(self):
+        return self._configuration.get_int('Api.PresenceApi.MaxRetryCount')
+
+    @property
+    def accessSystemErrorRetryIntervalSeconds(self):
+        return self._configuration.get_float('Api.PresenceApi.ErrorRetryIntervalSeconds')
 
     @property
     def messenger_api_base_url(self): return self._configuration.get_str('Api.MessengerApi.BaseUrl');
@@ -44,21 +52,6 @@ class Settings(ISettings):
     @property
     def messenger_api_method_send_message(self): return self._configuration.get_str(
         'Api.MessengerApi.Resource.SendMessage');
-
-    @property
-    def mqttBroker(self): return self._configuration.get_str('Mqtt.mqttBroker');
-
-    @property
-    def mqttPort(self): return self._configuration.get_int('Mqtt.mqttPort');
-
-    @property
-    def mqttUser(self): return self._configuration.get_str('Mqtt.mqttUser');
-
-    @property
-    def mqttPassword(self): return self._configuration.get_str('Mqtt.mqttPassword');
-
-    @property
-    def mqttDataTopic(self): return self._configuration.get_str('Mqtt.mqttDataTopic');
 
 
 def import_settings(secrets_json_path: str, env_var_prefix: Optional[str] = None,
