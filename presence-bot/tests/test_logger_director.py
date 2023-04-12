@@ -2,11 +2,11 @@ from logging import Logger
 import unittest;
 from unittest.mock import Mock
 from logger.logger_builder import ILoggerBuilder
-from logger.logger_director import LoggerDirector
+from logger.stdout_logger_factory import StdoutLoggerFactory
 
 class TestLoggerDirector(unittest.TestCase):
     _logger_builder: ILoggerBuilder = None;
-    _logger_director: LoggerDirector = None;
+    _logger_director: StdoutLoggerFactory = None;
     _logger_result: Logger = None;
 
     def test_construction_builder_is_reset(self):
@@ -25,10 +25,10 @@ class TestLoggerDirector(unittest.TestCase):
         self._logger_builder = Mock(spec=ILoggerBuilder);
 
     def _given_logger_director(self):
-        self._logger_director = LoggerDirector(self._logger_builder);
+        self._logger_director = StdoutLoggerFactory(self._logger_builder);
 
     def _when_constructing_logger(self, logger_context: str):
-        self._logger_result = self._logger_director.construct_logger(logger_context);
+        self._logger_result = self._logger_director.create(logger_context);
 
     def _then_logger_builder_is_reset(self, logger_context: str):
         self._logger_builder.reset.assert_called_once_with(logger_context);
