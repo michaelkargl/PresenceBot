@@ -2,8 +2,6 @@
     
 pip3 install -r requirements.txt
 
-#python3 access.py
-
 # flask depends on this env variable to find the main file
 export FLASK_APP="application.py"
 export FLASK_DEBUG=1

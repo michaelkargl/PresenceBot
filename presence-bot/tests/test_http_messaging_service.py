@@ -3,7 +3,7 @@ from logging import Logger
 import unittest
 
 from logger.logger_builder import LoggerBuilder
-from logger.logger_director import LoggerDirector
+from logger.stdout_logger_factory import StdoutLoggerFactory
 from http.client import HTTPConnection
 from typing import Callable
 from unittest.mock import ANY, MagicMock, Mock, patch
@@ -59,4 +59,4 @@ class TestHttpMessagingService(unittest.TestCase):
     @staticmethod
     def _create_test_logger() -> Logger:
         builder = LoggerBuilder(StdoutLoggerConfigurator(logging.DEBUG))
-        return LoggerDirector(builder).construct_logger(TestHttpMessagingService.__name__);
+        return StdoutLoggerFactory(builder).create(TestHttpMessagingService.__name__);
