@@ -7,3 +7,5 @@ mediatr
 dependency-injector
 parameterized
 orjson
+coverage
+flake8

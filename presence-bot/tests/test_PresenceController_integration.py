@@ -1,13 +1,17 @@
+import datetime
 from typing import Optional
 from unittest import TestCase
 from http import HTTPStatus
 from unittest.mock import Mock
 
+import orjson
 import parameterized as parameterized
 from flask import Response, Flask
 
 from application import app
 from container.containers import Container
+from messaging.messaging_service import IMessagingService
+from messaging.presence_message_v1 import PresenceMessageV1
 from settings.settings import ISettings
 
 
@@ -20,7 +24,7 @@ class TestPresenceController(TestCase):
         self._app.container = Container()
 
     def test_presence_index__given_no_api_key__forbidden(self):
-        response = self._get_presence()
+        response = self._post_presence()
         self._assert_forbidden(response)
 
     # this seems to work only if executing the entire test suite / class
@@ -29,25 +33,29 @@ class TestPresenceController(TestCase):
         ("ABC",),
     ])
     def test_presence_index__given_wrong_api_key__forbidden(self, api_key: str):
-        response = self._get_presence(api_key)
+        response = self._post_presence(api_key)
         self._assert_forbidden(response)
 
-    def test_presence_index__given_correct_api_key__ok(self):
+    def test_presence_index__given_correct_api_key__no_content(self):
         with self._app.container.Settings.override(self._build_settings("ApiSecret!")):
-            response = self._get_presence("ApiSecret!")
-            self._assert_ok(response)
+            with self._app.container.HttpMessagingService.override(Mock(spec=IMessagingService)):
+                response = self._post_presence("ApiSecret!")
+                self._assert_no_content(response)
 
-    def _get_presence(self, api_key: Optional[str] = None):
+    def _post_presence(self, api_key: Optional[str] = None):
         headers = {} if not api_key else {
             'X-API-Key': api_key
         }
-        return self._app.get('/presence/', headers=headers)
+        message = PresenceMessageV1(datetime.date.today(), 111)
+        message_payload = orjson.dumps(message.__dict__)
+        print(message_payload)
+        return self._app.post('/presence/', headers=headers, data=message_payload)
 
     def _assert_forbidden(self, response: Response):
         self._assert_http_status(response, HTTPStatus.FORBIDDEN)
 
-    def _assert_ok(self, response: Response):
-        self._assert_http_status(response, HTTPStatus.OK)
+    def _assert_no_content(self, response: Response):
+        self._assert_http_status(response, HTTPStatus.NO_CONTENT)
 
     def _assert_http_status(self, response: Response, status_code: int):
         self.assertEqual(status_code, response.status_code)

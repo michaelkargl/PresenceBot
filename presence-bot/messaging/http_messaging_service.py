@@ -14,6 +14,6 @@ class HttpMessagingService(IMessagingService[str]):
 
     def sendStatus(self, value: str):
         url = self._settings.messenger_api_method_send_message
-        self._logger.debug('Posting value %s to: %s', value, url);
+        self._logger.debug('Posting value %s to: %s', value, url)
         response = requests.post(url=url, data=value, headers={"Content-Type": "text/plain"})
         self._logger.debug('Received response: %s', response.text)
