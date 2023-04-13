@@ -2,6 +2,7 @@
 # git rm -r --cached <file>
 config/*
 .secrets/*
+htmlcov
 
 ## Allow
 !.secrets/*.template.json
