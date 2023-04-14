@@ -9,3 +9,5 @@ parameterized
 orjson
 coverage
 flake8
+flask-smorest
+marshmallow
