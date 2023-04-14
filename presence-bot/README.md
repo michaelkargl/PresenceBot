@@ -24,11 +24,29 @@ Configuration is done in cascading  layers. If a value can't be found, the layer
 ./run-container.sh
 ```
 
+## API
+
+This application exposes functionality via endpoints.
+Check out the docs for details
+* [API Documentation](./docs/API.md)
+
+
 ## Tests
 
 ```sh
 ./run_tests.sh
 ```
+
+This also generates a code coverage report that can be found in the project root:
+* _[/htmlcov/index.html](./htmlcov/index.html)_
+
+### Manual Tests
+
+Since having to point and click via the browser can be quite tedious sometimes, there 
+is a chance to find helpful functionality in the scripts folder. To keep things
+multiplatform, the shell of choice is powershell
+
+* _[/scripts](./scripts)_
 
 ## Health
 

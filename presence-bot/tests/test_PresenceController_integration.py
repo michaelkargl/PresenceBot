@@ -11,7 +11,7 @@ from flask import Response, Flask
 from application import app
 from container.containers import Container
 from messaging.messaging_service import IMessagingService
-from messaging.presence_message_v1 import PresenceMessageV1
+from messaging.dtos.presence_message_v1 import PresenceMessageV1
 from settings.settings import ISettings
 
 
