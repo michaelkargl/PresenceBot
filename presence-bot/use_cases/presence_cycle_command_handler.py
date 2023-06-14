@@ -14,7 +14,7 @@ class PresenceCycleCommandHandler:
             presence_bot_service: IPresenceBotService = Provide[Container.PresenceBotService],
     ):
         self._presence_bot_service = presence_bot_service
-
+    
     def handle(self, command: PresenceCycleCommand):
         self._presence_bot_service.trigger_presence_bot(
             command.counting_date,

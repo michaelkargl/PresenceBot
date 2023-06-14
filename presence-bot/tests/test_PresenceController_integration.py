@@ -1,67 +1,50 @@
-import datetime
-from typing import Optional
-from unittest import TestCase
-from http import HTTPStatus
+from typing import Final
+import uuid
 from unittest.mock import Mock
 
-import orjson
-import parameterized as parameterized
-from flask import Response, Flask
+from parameterized import parameterized
+from http import HTTPStatus
+from unittest import TestCase
 
-from application import app
-from container.containers import Container
 from messaging.messaging_service import IMessagingService
-from messaging.dtos.presence_message_v1 import PresenceMessageV1
-from settings.settings import ISettings
+from tests.fixtures.presence_controller_test_case_builder import PresenceControllerTestCaseBuilder
+from tests.fixtures.webserver_fixture import WebserverFixture
 
 
 class TestPresenceController(TestCase):
-    _app: Flask
-    _container: Container
+    __DUMMY_PRESENCE_COUNT: Final[int] = 0xDEADBEEF
+    __API_KEY: Final[str] = f"{uuid.uuid4()}"
+    __test_case_builder: PresenceControllerTestCaseBuilder
 
     def setUp(self) -> None:
-        self._app = app.test_client()
-        self._app.container = Container()
+        self.__test_case_builder = PresenceControllerTestCaseBuilder(WebserverFixture()) \
+            .given_api_key_authentication(self.__API_KEY) \
+            .with_api_key_header(self.__API_KEY) \
+            .with_presence_message_payload(self.__DUMMY_PRESENCE_COUNT) \
+            .given_messaging_service(Mock(spec=IMessagingService))
+
+    def tearDown(self) -> None:
+        self.__test_case_builder.__exit__()
+        self.__test_case_builder = None
+
+    def test_presence_index__given_correct_api_key__no_content(self):
+        self.__test_case_builder \
+            .when_issuing_post_request() \
+            .then_response_has_status_code(HTTPStatus.NO_CONTENT)
 
     def test_presence_index__given_no_api_key__forbidden(self):
-        response = self._post_presence()
-        self._assert_forbidden(response)
+        self.__test_case_builder \
+            .without_api_key_header() \
+            .when_issuing_post_request() \
+            .then_response_has_status_code(HTTPStatus.FORBIDDEN)
 
-    # this seems to work only if executing the entire test suite / class
-    @parameterized.parameterized.expand([
+    @parameterized.expand([
+        # parameterized works only if executing the entire test class
         ("",),
         ("ABC",),
     ])
     def test_presence_index__given_wrong_api_key__forbidden(self, api_key: str):
-        response = self._post_presence(api_key)
-        self._assert_forbidden(response)
-
-    def test_presence_index__given_correct_api_key__no_content(self):
-        with self._app.container.Settings.override(self._build_settings("ApiSecret!")):
-            with self._app.container.HttpMessagingService.override(Mock(spec=IMessagingService)):
-                response = self._post_presence("ApiSecret!")
-                self._assert_no_content(response)
-
-    def _post_presence(self, api_key: Optional[str] = None):
-        headers = {} if not api_key else {
-            'X-API-Key': api_key
-        }
-        message = PresenceMessageV1(datetime.date.today(), 111)
-        message_payload = orjson.dumps(message.__dict__)
-        print(message_payload)
-        return self._app.post('/presence/', headers=headers, data=message_payload)
-
-    def _assert_forbidden(self, response: Response):
-        self._assert_http_status(response, HTTPStatus.FORBIDDEN)
-
-    def _assert_no_content(self, response: Response):
-        self._assert_http_status(response, HTTPStatus.NO_CONTENT)
-
-    def _assert_http_status(self, response: Response, status_code: int):
-        self.assertEqual(status_code, response.status_code)
-
-    @staticmethod
-    def _build_settings(api_key: str) -> ISettings:
-        settings: ISettings = Mock(spec=ISettings)
-        settings.clientSecret = api_key
-        return settings
+        self.__test_case_builder \
+            .with_api_key_header(api_key) \
+            .when_issuing_post_request() \
+            .then_response_has_status_code(HTTPStatus.FORBIDDEN)

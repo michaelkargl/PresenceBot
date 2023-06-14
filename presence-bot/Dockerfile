@@ -7,8 +7,9 @@ RUN apt update \
 
 WORKDIR /usr/src/app
 COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
-
+ENV PIP_DOWNLOAD_CACHE=./cache/pip
+RUN pip download --destination-directory $PIP_DOWNLOAD_CACHE -r requirements.txt
+RUN pip install --no-index --find-links=$PIP_DOWNLOAD_CACHE -r requirements.txt
 COPY . .
 
 CMD [ "bash", "./bootstrap.sh" ]

@@ -1,13 +1,14 @@
 from flask import Flask, redirect
 from flask_smorest import Api
 from mediatr import Mediator
-
 from container.containers import Container
-from presentation.controllers.PresenceController import blueprint as presence_blueprint
+from presentation.controllers.presence_controller import blueprint as presence_blueprint
+from presentation.controllers.dapr_controller import blueprint as dapr_blueprint
 
 
 def _register_controllers(api: Api):
     api.register_blueprint(presence_blueprint)
+    api.register_blueprint(dapr_blueprint)
 
 
 def _setup_dependency_injection(application):
@@ -50,11 +51,12 @@ def _create_api(application: Flask) -> Api:
     return Api(application)
 
 
-app = _create_application();
-api = _create_api(app)
-_register_controllers(api)
+webApp = _create_application()
+webApi = _create_api(webApp)
+_register_controllers(webApi)
 
 
-@app.route('/', methods=['GET'])
+@webApp.route('/', methods=['GET'])
 def index():
+    print('Redirecting...', flush=True)
     return redirect(presence_blueprint.url_prefix)

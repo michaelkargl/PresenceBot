@@ -1,5 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Flask (application.py)" type="Python.FlaskServer" nameIsGenerated="true">
+    <option name="additionalOptions" value="--port 5020" />
     <option name="flaskDebug" value="true" />
     <module name="presence-bot" />
     <option name="target" value="$PROJECT_DIR$/application.py" />
