@@ -30,6 +30,7 @@ def get_messenger_api_enabled_string() -> str:
 class Container(containers.DeclarativeContainer):
     # register any module here that injects dependencies using Provide[x]
     wiring_config = containers.WiringConfiguration(modules=[
+        "application",
         "presentation.controllers.presence_controller",
         "presentation.controllers.dapr_controller",
         "presentation.auth.ApiKeyAuthentication",

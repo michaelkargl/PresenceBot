@@ -1,10 +1,16 @@
+from typing import Final
+
+from dependency_injector.wiring import Provide, inject
 from flask import Flask, redirect
 from flask_smorest import Api
 from mediatr import Mediator
 from container.containers import Container
 from presentation.controllers.presence_controller import blueprint as presence_blueprint
 from presentation.controllers.dapr_controller import blueprint as dapr_blueprint
+from settings.api_settings import IApiSettings
 
+OPENAPI_SWAGGER_UI_PATH: Final[str] = '/swagger'
+API_KEY_HEADER_NAME = 'dapr-api-token'
 
 def _register_controllers(api: Api):
     api.register_blueprint(presence_blueprint)
@@ -28,13 +34,14 @@ def _create_application() -> Flask:
     return application
 
 
-def _create_api(application: Flask) -> Api:
+@inject
+def _create_api(application: Flask, api_settings: IApiSettings = Provide[IApiSettings.__name__]) -> Api:
     application.config['API_TITLE'] = 'PresenceBot API'
     application.config['API_VERSION'] = 'V1'
     application.config['OPENAPI_VERSION'] = '3.0.2'
     application.config['OPENAPI_URL_PREFIX'] = '/'
     application.config['OPENAPI_JSON_PATH'] = 'openapi.json'
-    application.config['OPENAPI_SWAGGER_UI_PATH'] = '/swagger'
+    application.config['OPENAPI_SWAGGER_UI_PATH'] = OPENAPI_SWAGGER_UI_PATH
     application.config['OPENAPI_SWAGGER_UI_URL'] = 'https://cdn.jsdelivr.net/npm/swagger-ui-dist/'
     # https://swagger.io/docs/specification/authentication/api-keys/
     application.config['API_SPEC_OPTIONS'] = {
@@ -43,7 +50,7 @@ def _create_api(application: Flask) -> Api:
                 "ApiKeyAuth": {
                     "type": "apiKey",
                     "in": "header",
-                    "name": "X-API-Key"
+                    "name": api_settings.api_key_header
                 }
             }
         },
@@ -59,4 +66,4 @@ _register_controllers(webApi)
 @webApp.route('/', methods=['GET'])
 def index():
     print('Redirecting...', flush=True)
-    return redirect(presence_blueprint.url_prefix)
+    return redirect(OPENAPI_SWAGGER_UI_PATH)

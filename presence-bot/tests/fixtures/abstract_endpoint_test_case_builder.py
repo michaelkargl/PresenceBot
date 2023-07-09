@@ -28,7 +28,8 @@ class AbstractEndpointTestCaseBuilder(ABC):
     def given_api_key_authentication(self, api_key: Optional[str]):
         """:returns WebAppTestCaseBuilder"""
         return self.__with_api_settings(ApiSettings(
-            api_key
+            api_key,
+            self.__API_KEY_HEADER_KEY
         ))
 
     def with_api_key_header(self, api_key: Optional[str]):

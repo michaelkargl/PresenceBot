@@ -13,10 +13,12 @@ class IPresenceApiSettings:
 
 
 class IApiSettings:
+    api_key_header: str
     api_key: str
 
 
 class ApiSettings(IApiSettings):
 
-    def __init__(self, api_key: str):
+    def __init__(self, api_key: str, api_key_header: str):
         self.api_key = api_key
+        self.api_key_header = api_key_header

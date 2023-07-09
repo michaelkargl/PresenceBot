@@ -1,15 +1,32 @@
 from copy import deepcopy
 from functools import wraps
 from http import HTTPStatus
-from typing import Callable
+from typing import Callable, Optional, Any, Tuple
+
+import orjson
 from dependency_injector.wiring import Provide, inject
-from flask import request, jsonify
+from flask import request, jsonify, Response
+from requests import Request
+
 from settings.api_settings import IApiSettings
 
 
 @inject
-def _validate_api_key(api_key: str, settings: IApiSettings = Provide[IApiSettings.__name__]) -> bool:
+def __get_api_key(req: Request, settings: IApiSettings = Provide[IApiSettings.__name__]) -> Optional[str]:
+    return req.headers.get(settings.api_key_header)
+
+
+@inject
+def __validate_api_key(api_key: str, settings: IApiSettings = Provide[IApiSettings.__name__]) -> bool:
     return api_key and api_key == settings.api_key
+
+
+def __compose_error_object(message: str) -> dict:
+    return {'error': message}
+
+def __compose_error_result(message: str, http_status: HTTPStatus) -> Tuple[Response, HTTPStatus]:
+    error = __compose_error_object(message)
+    return jsonify(error), http_status
 
 
 def _openapi_apikey_decorator(decorator: Callable, decoratee: Callable):
@@ -60,23 +77,46 @@ def _openapi_apikey_decorator(decorator: Callable, decoratee: Callable):
 
 
 def require_api_key(decoratee: Callable):
-    '''
-    This attribute is meant to be used on API endpoints.
-    When invoked by a web server it checks for the existence of an API Key
-    header and tests it's value against keys configured via app settings.
-    - In case of a key mismatch: A HTTPStatus.FORBIDDEN message is returned
-      containing an error object. The decorated code is not called.
-    - In case If the keys are a match: The decorated code is called
+    """
+    Attribute for handling API Key authentication.
+    This attribute is meant to be used on API endpoints and does 2 things:
 
-    :param decoratee: The function this attribute is decorating
-    :return: the decorated function
-    '''
+    1. Decorates the REST endpoint with an API Key validation layer
+    1. Extends Open API spec so that it is included in the specification
+
+    The decorator function is called whenever the target REST endpoint is called.
+    It checks the validity of an API Key header:
+    - In case of a key mismatch: A HTTPStatus.FORBIDDEN message is returned
+      with an error object. The decorated code / endpoint is not called.
+    - In case If the keys are a match: The decorated code / endpoint is called.
+
+    The order of the attributes matter greatly. Since this attribute extends the
+    OpenAPI spec as well, it needs to act on the existing api doc setup by other
+    attributes. When adding the attribute to an endpoint, ensure that it is placed
+    above other flask-smorest attribtues such as @response.
+
+    :param decoratee: The function being decorated. It represents the function that
+                      is requiring API Key authentication.
+    :return: The decorator function handling API Key authentication while preserving
+             the decoratees original behavior.
+    :example ```python
+        @blueprint.route('/')
+        class FruitBlueprint(MethodView):
+            # has to be defined first so that it can act on the full _apidoc document
+            @require_api_key
+            @blueprint.response(HTTPStatus.NO_CONTENT)
+            def post(self):
+                return "", HTTPStatus.NO_CONTENT
+        ```
+    """
 
     @wraps(decoratee)
     def http_apikey_decorator(*args, **kwargs):
-        api_key = request.headers.get('dapr-api-token')
-        if not _validate_api_key(api_key):
-            return jsonify({'error': 'API key is invalid'}), HTTPStatus.FORBIDDEN
+        api_key = __get_api_key(request)
+        if not api_key:
+            return __compose_error_result(f'An API key is required but none was provided.', HTTPStatus.FORBIDDEN)
+        if not __validate_api_key(api_key):
+            return __compose_error_result(f'The provided API key is invalid.', HTTPStatus.FORBIDDEN)
         return decoratee(*args, **kwargs)
 
     # additionally, the decorated function is extended by
