@@ -34,7 +34,7 @@ services:
       - APP_API_TOKEN=bf936821-e9a5-4b88-a581-00d5bd08c025
     volumes:
       # TODO: replace with local copy
-      - '~/workspace/zube-space/PresenceMonitor/PresenceMonitor/infrastructure/dapr:/dapr:ro'
+      - './infrastructure/dapr:/dapr:ro'
     depends_on:
       - presence-broker
       - distributed-tracer

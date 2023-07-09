@@ -18,10 +18,14 @@ Configuration is done in cascading  layers. If a value can't be found, the layer
 
 ### Enabling / Disabling
 
-Some parts of the system can be enabled/disabled by setting the
-appropriate `Enabling` configuration value. By disabling a service
-it is replaced with a fake that does not depend on external
-dependencies.
+Some services highly depend on external infrastructure (
+other services, database, message broker). In order to ease
+development, fake services have been implemented that can be 
+swapped in if necessary.
+
+These services can be enabled or disabled via app settings.
+Toggling `Enable` to false, either disables a portion of the code
+or configures a fake to take its place.
 
 ## Startup
 

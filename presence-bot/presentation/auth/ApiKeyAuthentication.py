@@ -10,6 +10,15 @@ from requests import Request
 
 from settings.api_settings import IApiSettings
 
+API_KEY_NOT_FOUND_ERROR_MESSAGE = 'Unable to find required API key.'
+INVALID_API_KEY_PROVIDED_ERROR_MESSAGE = 'The provided API key is invalid.'
+
+
+@inject
+@inject
+def __api_key_defined(req: Request, settings: IApiSettings = Provide[IApiSettings.__name__]) -> bool:
+    return req.headers.get(settings.api_key_header) is not None
+
 
 @inject
 def __get_api_key(req: Request, settings: IApiSettings = Provide[IApiSettings.__name__]) -> Optional[str]:
@@ -21,11 +30,12 @@ def __validate_api_key(api_key: str, settings: IApiSettings = Provide[IApiSettin
     return api_key and api_key == settings.api_key
 
 
-def __compose_error_object(message: str) -> dict:
+def _compose_error_object(message: str) -> dict:
     return {'error': message}
 
+
 def __compose_error_result(message: str, http_status: HTTPStatus) -> Tuple[Response, HTTPStatus]:
-    error = __compose_error_object(message)
+    error = _compose_error_object(message)
     return jsonify(error), http_status
 
 
@@ -112,11 +122,13 @@ def require_api_key(decoratee: Callable):
 
     @wraps(decoratee)
     def http_apikey_decorator(*args, **kwargs):
+        if not __api_key_defined(request):
+            return __compose_error_result(API_KEY_NOT_FOUND_ERROR_MESSAGE, HTTPStatus.FORBIDDEN)
+
         api_key = __get_api_key(request)
-        if not api_key:
-            return __compose_error_result(f'An API key is required but none was provided.', HTTPStatus.FORBIDDEN)
         if not __validate_api_key(api_key):
-            return __compose_error_result(f'The provided API key is invalid.', HTTPStatus.FORBIDDEN)
+            return __compose_error_result(INVALID_API_KEY_PROVIDED_ERROR_MESSAGE, HTTPStatus.FORBIDDEN)
+
         return decoratee(*args, **kwargs)
 
     # additionally, the decorated function is extended by

@@ -1,17 +1,22 @@
-import orjson
 import uuid
 from abc import ABC, abstractmethod
 from http import HTTPStatus
-from typing import Optional, Any, Dict
+from typing import Optional, Any, Dict, Final
+
+import orjson
 from assertpy import assert_that
+from cloudevents.http import CloudEvent
 from requests import Response
+
 from exceptions.abstract_not_implemented_exception import AbstractNotImplementedException
+from messaging.dtos.cloud_event_schema import CloudEventSchema
 from settings.api_settings import IApiSettings, ApiSettings
+from tests.fixtures.bdd_style_test import BddStyleTest
 from tests.fixtures.webserver_fixture import WebserverFixture
 
 
-class AbstractEndpointTestCaseBuilder(ABC):
-    __API_KEY_HEADER_KEY = 'dapr-api-token'
+class AbstractEndpointTestCaseBuilder(ABC, BddStyleTest['AbstractEndpointTestCaseBuilder']):
+    __API_KEY_HEADER_KEY: Final[str] = 'dapr-api-token'
     _webserver_fixture: WebserverFixture = None
     _request_headers: Dict[str, str] = {}
     _request_payload: str = ''
@@ -25,51 +30,59 @@ class AbstractEndpointTestCaseBuilder(ABC):
     def __exit__(self, *args, **kwargs):
         self._webserver_fixture.__exit__()
 
-    def given_api_key_authentication(self, api_key: Optional[str]):
-        """:returns WebAppTestCaseBuilder"""
+    @abstractmethod
+    def when_issuing_get_request(self) -> 'AbstractEndpointTestCaseBuilder':
+        raise AbstractNotImplementedException()
+
+    @abstractmethod
+    def when_issuing_post_request(self) -> 'AbstractEndpointTestCaseBuilder':
+        raise AbstractNotImplementedException()
+
+    @property
+    @abstractmethod
+    def _http_response(self) -> Response:
+        raise AbstractNotImplementedException()
+
+    def given_api_key_authentication(self, api_key: Optional[str]) -> 'AbstractEndpointTestCaseBuilder':
         return self.__with_api_settings(ApiSettings(
             api_key,
             self.__API_KEY_HEADER_KEY
         ))
 
-    def with_api_key_header(self, api_key: Optional[str]):
-        """:returns AbstractEndpointTestCaseBuilder"""
-        if api_key is None:
-            return self.without_api_key_header()
-        return self._with_header(self.__API_KEY_HEADER_KEY, api_key)
+    def with_api_key_header(self, api_key: Optional[str]) -> 'AbstractEndpointTestCaseBuilder':
+        return self.with_header(self.__API_KEY_HEADER_KEY, api_key)
 
-    def without_api_key_header(self):
-        """:returns AbstractEndpointTestCaseBuilder"""
-        return self._without_header(self.__API_KEY_HEADER_KEY)
+    def without_api_key_header(self) -> 'AbstractEndpointTestCaseBuilder':
+        return self.without_header(self.__API_KEY_HEADER_KEY)
 
-    def with_payload(self, payload: str):
-        """:returns AbstractEndpointTestCaseBuilder"""
+    def with_payload(self, payload: str) -> 'AbstractEndpointTestCaseBuilder':
         self._request_payload = payload
         return self
 
-    @abstractmethod
-    def when_issuing_get_request(self):
-        """:returns builder instance for method chaining"""
-        raise AbstractNotImplementedException()
-
-    @abstractmethod
-    def when_issuing_post_request(self):
-        """:returns builder instance for method chaining"""
-        raise AbstractNotImplementedException()
-
-    @abstractmethod
-    def then_response_has_status_code(self, status_code: HTTPStatus):
-        """:returns builder instance for method chaining"""
-        raise AbstractNotImplementedException()
-
-    def _with_header(self, key: str, value: str):
-        """:returns AbstractEndpointTestCaseBuilder"""
-        if key is not None and value is not None:
-            self._request_headers[key] = value
+    def then_response_has_status_code(self, status_code: HTTPStatus) -> 'AbstractEndpointTestCaseBuilder':
+        self._assert_response_has_status_code(self._http_response, status_code)
         return self
 
-    def _without_header(self, key: str):
-        self._request_headers.pop(key)
+    def then_response_forbidden(self) -> 'AbstractEndpointTestCaseBuilder':
+        return self.then_response_has_status_code(HTTPStatus.FORBIDDEN)
+
+    def then_response_ok(self) -> 'AbstractEndpointTestCaseBuilder':
+        return self.then_response_has_status_code(HTTPStatus.OK)
+
+    def then_response_no_content(self) -> 'AbstractEndpointTestCaseBuilder':
+        return self.then_response_has_status_code(HTTPStatus.NO_CONTENT)
+
+    def then_response_payload_equals(self, payload: Any):
+        response_payload = orjson.loads(self._http_response.text)
+        assert_that(response_payload).is_equal_to(payload)
+
+    def with_header(self, key: str, value: Optional[str]) -> 'AbstractEndpointTestCaseBuilder':
+        self._request_headers[key] = value
+        return self
+
+    def without_header(self, key: str) -> 'AbstractEndpointTestCaseBuilder':
+        if key in self._request_headers:
+            self._request_headers.pop(key)
         return self
 
     @staticmethod
@@ -79,16 +92,15 @@ class AbstractEndpointTestCaseBuilder(ABC):
 
     @staticmethod
     def _build_cloud_event_payload(data: Any) -> str:
-        properties = orjson.dumps(dict(
+        event = CloudEvent(dict(
             id=f"{uuid.uuid4()}",
+            type="com.test.dummy_type_1",
             source=AbstractEndpointTestCaseBuilder.__name__,
-            type="dummy_type",
             specversion="1.0",
-            data=data
-        ))
-        return properties
+            datacontenttype="application/json"
+        ), data)
+        return CloudEventSchema().dumps(event)
 
-    def __with_api_settings(self, api_settings: IApiSettings):
-        """:returns AbstractEndpointTestCaseBuilder"""
+    def __with_api_settings(self, api_settings: IApiSettings) -> 'AbstractEndpointTestCaseBuilder':
         self._webserver_fixture.container.IApiSettings.override(api_settings)
         return self

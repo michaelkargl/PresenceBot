@@ -19,6 +19,9 @@ def _load_settings():
 
 def get_messenger_api_enabled_string() -> str:
     """
+    This method returns a string to be used in conditional dynamic service registrations
+    I.e: If string "A" is returned Service A is registered
+         If string "B" is returned Service B is registered
     :return:
         "true": if value was configured boolean True
         "false" if value was configured boolean False
@@ -28,7 +31,7 @@ def get_messenger_api_enabled_string() -> str:
 
 # TODO #17: create modular dependency management
 class Container(containers.DeclarativeContainer):
-    # register any module here that injects dependencies using Provide[x]
+    # register any module here that takes use of the @inject attribute
     wiring_config = containers.WiringConfiguration(modules=[
         "application",
         "presentation.controllers.presence_controller",

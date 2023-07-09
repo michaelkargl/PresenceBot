@@ -3,7 +3,6 @@ import uuid
 from unittest.mock import Mock
 
 from parameterized import parameterized
-from http import HTTPStatus
 from unittest import TestCase
 
 from messaging.messaging_service import IMessagingService
@@ -30,13 +29,13 @@ class TestPresenceController(TestCase):
     def test_presence_index__given_correct_api_key__no_content(self):
         self.__test_case_builder \
             .when_issuing_post_request() \
-            .then_response_has_status_code(HTTPStatus.NO_CONTENT)
+            .then_response_no_content()
 
     def test_presence_index__given_no_api_key__forbidden(self):
         self.__test_case_builder \
             .without_api_key_header() \
             .when_issuing_post_request() \
-            .then_response_has_status_code(HTTPStatus.FORBIDDEN)
+            .then_response_forbidden()
 
     @parameterized.expand([
         # parameterized works only if executing the entire test class
@@ -47,4 +46,4 @@ class TestPresenceController(TestCase):
         self.__test_case_builder \
             .with_api_key_header(api_key) \
             .when_issuing_post_request() \
-            .then_response_has_status_code(HTTPStatus.FORBIDDEN)
+            .then_response_forbidden()
