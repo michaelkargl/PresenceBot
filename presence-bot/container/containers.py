@@ -1,16 +1,18 @@
 import logging
 import os
+
 import mediatr
 from dependency_injector import containers, providers
-from messaging.logging_messaging_service import LoggingMessagingService
-from settings.api_settings import IApiSettings
-from settings.settings import import_settings
+
 from logger.logger_builder import LoggerBuilder
-from logger.stdout_logger_factory import StdoutLoggerFactory
 from logger.stdout_logger_configurator import StdoutLoggerConfigurator
-from messaging.http_messaging_service import HttpMessagingService
-from presence_bot_service import PresenceBotService
+from logger.stdout_logger_factory import StdoutLoggerFactory
 from messaging.employee_count_message_builder import EmployeeCountMessageBuilder
+from messaging.http_messaging_service import HttpMessagingService
+from messaging.logging_messaging_service import LoggingMessagingService
+from presence_bot_service import PresenceBotService
+from settings.settings import import_settings
+
 
 def _load_settings():
     _project_root = os.path.dirname(os.path.dirname(__file__))

@@ -26,6 +26,42 @@ See [pep-0008-constants]
 
 [pep-0008-constants]: https://peps.python.org/pep-0008/#constants
 
+## Dependency Injection
+
+We use the [dependency_injector] library for constructor or parameter injection.
+When injecting dependencies using the `Provide[T]` pattern, always:
+
+1. decorate the providing function with the _[@inject]_ attribute
+   - Sometimes it seems to work without, yet since `@inject` is a [documented 
+     hard requirement][@inject], we shouldn't provoke ugly ugly bugs on container level
+   - Every python module injecting a service using `Provide[T]` needs to be
+     registered in the container. Essentialy `@inject` is a marker that a 
+     new registration in the containers _[WiringConfiguration]_ is required.  
+2. Do not use Container references as type `T` but use type name references instead
+   - This hard-wires the function directly to a concrete implementation of the
+     container
+
+# Don't
+
+```python
+def __make_shake(shaker = Provide[Container.BananaShaker3000Service]) -> Shake:
+    return shaker.shake(Banana(), Champignon())
+```
+
+# Do
+
+```python
+@inject
+def __make_shake(shaker = Provide[BananaShaker3000Service.__name__]) -> Shake:
+    return shaker.shake(Banana(), Tomato())
+```
+
+> Don't forget to container register your modules   
+
+[dependency_injector]: https://pypi.org/project/dependency-injector/
+[@inject]: https://python-dependency-injector.ets-labs.org/wiring.html#decorator-inject
+[WiringConfiguration]: https://python-dependency-injector.ets-labs.org/wiring.html#wiring-configuration
+
 ## Accessibility
 
 Prefix `private` resources (members, functions, methods, ...)
