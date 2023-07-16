@@ -1,23 +1,24 @@
 import datetime
 from http import HTTPStatus
+from typing import Final
 
 from cloudevents.http import CloudEvent
 from dependency_injector.wiring import Provide
 from flask.views import MethodView
 from flask_smorest import Blueprint
 from mediatr import Mediator
-from container.containers import Container
 from messaging.dtos.cloud_event_schema import CloudEventSchema
 from presentation.auth.ApiKeyAuthentication import require_api_key
 from use_cases.presence_cycle_command import PresenceCycleCommand
 
 blueprint = Blueprint('presence', __name__, url_prefix='/presence')
 
+_MEDIATOR_DI_SYMBOL: Final[str] = 'Mediator'
 
 @blueprint.route('/')
 class PresenceController(MethodView):
 
-    def __init__(self, mediator: Mediator = Provide[Container.Mediator]):
+    def __init__(self, mediator: Mediator = Provide[_MEDIATOR_DI_SYMBOL]):
         self._mediator = mediator
 
     @require_api_key

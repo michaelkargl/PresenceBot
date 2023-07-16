@@ -1,10 +1,12 @@
 from http import HTTPStatus
+
 from dependency_injector.wiring import Provide, inject
 from flask.views import MethodView
 from flask_smorest import Blueprint
-from container.containers import Container
+
 from presentation.auth.ApiKeyAuthentication import require_api_key
-from settings.presence_message_v1_subscription_settings import IPresenceMessageV1SubscriptionSettings
+from settings.presence_message_v1_subscription_settings import IPresenceMessageV1SubscriptionSettings, \
+    PresenceMessageV1SubscriptionSettings
 
 blueprint = Blueprint(
     'dapr_controller',
@@ -21,7 +23,7 @@ class DaprSubscribeEndpoints(MethodView):
     def get(
             self,
             subscription_settings: IPresenceMessageV1SubscriptionSettings = Provide[
-                Container.PresenceMessageV1SubscriptionSettings
+                PresenceMessageV1SubscriptionSettings.__name__
             ]):
         subscriptions = []
 
