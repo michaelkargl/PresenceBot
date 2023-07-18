@@ -1,10 +1,14 @@
 import base64
+
+import orjson
 from marshmallow import Schema, fields, post_load, EXCLUDE, validate
-from typing import Any, Dict, Optional, Final
+from typing import Any, Dict, Optional, Final, Union
 from cloudevents.http import CloudEvent
 from cloudevents.conversion import to_json
 
-_CLOUD_EVENT_RAW_DATA_KEY: Final[str] = 'data'
+from exceptions.unsupported_payload_exception import UnsupportedPayloadException
+
+_CLOUD_EVENT_DATA_KEY: Final[str] = 'data'
 _CLOUD_EVENT_BASE64_DATA_KEY: Final[str] = 'base64_data'
 
 
@@ -26,9 +30,8 @@ class CloudEventSchema(Schema):
     # Optional properties
     datacontenttype = fields.Str(required=False, validate=validate.Length(min=1))
     data = fields.Raw()
-    data_base64 = fields.Str()
     # RFC3339 Timestamp
-    time = fields.DateTime(required=False)
+    time = fields.Str(required=False)
 
     def dumps(self, event: CloudEvent, *args, **kwargs) -> str:
         return to_json(event)
@@ -36,52 +39,43 @@ class CloudEventSchema(Schema):
     @post_load()
     def _to_object(self, event_dict: Dict, **_kwargs):
         print(f'Converting to CloudEvent: {event_dict}')
-        attributes = event_dict
-        data = self.__get_data(event_dict)
-        return CloudEvent(attributes, data)
+        # data is not a cloud event attribute but a separate field, therefore we extract it
+        data = self.__extract_data(event_dict)
+        return CloudEvent(event_dict, data)
 
     @staticmethod
-    def __get_data(event: Dict[str, Any]) -> Optional[Any]:
+    def _build_unsupported_payload_error_message() -> str:
+        return f'Payload is not a valid json object.'
+
+    @staticmethod
+    def __raise_unsupported_payload_exception() -> None:
+        message = CloudEventSchema._build_unsupported_payload_error_message()
+        raise UnsupportedPayloadException(message)
+
+    @staticmethod
+    def __extract_data(event: Dict[str, Any]) -> Optional[Any]:
         """
         Extracts cloud event data from the dictionary projection of a Cloud Event object.
-        It is assumed that >only< utf-8 encoded strings are transmitted
-        in EITHER base64 format OR raw bytes.
+        It is assumes to find utf-8 encoded strings in either string or byte form.
+        By extracting the provided dictionary is mutated in place.
 
         :param event: dictionary projection of a CloudEvent object (**cloud_event)
-        :returns IF data is transmitted in base64: the base64 decoded string
-                 IF data is transmitted in raw bytes: the utf-8 decoded string
+        :returns The payload as-is or a utf-8 string representation of the provided bytes array
         """
 
-        if not CloudEventSchema.__has_data(event):
+        if not _CLOUD_EVENT_DATA_KEY in event:
             return None
 
-        return CloudEventSchema.__decode_base64_data_string(event) \
-            if CloudEventSchema.__has_base64_data(event) \
-            else CloudEventSchema.__decode_raw_data_string(event)
-
-    @staticmethod
-    def __has_base64_data(event: Dict[str, Any]):
-        return _CLOUD_EVENT_BASE64_DATA_KEY in event
-
-    @staticmethod
-    def __decode_base64_data_string(event: Dict[str, Any]) -> Optional[str]:
-        """Assumes to find a base64 encoded string"""
-        return base64.b64decode(event[_CLOUD_EVENT_BASE64_DATA_KEY]).decode('utf-8')
-
-    @staticmethod
-    def __has_raw_data(event: Dict[str, Any]):
-        return _CLOUD_EVENT_RAW_DATA_KEY in event
-
-    @staticmethod
-    def __has_data(event: Dict[str, Any]):
-        return CloudEventSchema.__has_base64_data(event) or CloudEventSchema.__has_raw_data(event)
-
-    @staticmethod
-    def __decode_raw_data_string(event) -> Optional[str]:
-        """Assumes to find a string payload"""
-        data = event[_CLOUD_EVENT_RAW_DATA_KEY]
-
-        if isinstance(data, bytes):
-            return data.decode(_CLOUD_EVENT_RAW_DATA_KEY)
+        data = event.pop(_CLOUD_EVENT_DATA_KEY)
+        if not CloudEventSchema.__is_json(data):
+            CloudEventSchema.__raise_unsupported_payload_exception()
 
         return data
+
+    @staticmethod
+    def __is_json(data: Union[bytes, bytearray, memoryview, str]) -> bool:
+        try:
+            orjson.loads(data)
+            return True
+        except orjson.JSONDecodeError:
+            return False
