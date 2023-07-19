@@ -1,14 +1,13 @@
 import uuid
-from abc import ABC, abstractmethod
+from abc import ABC
 from http import HTTPStatus
-from typing import Optional, Any, Dict, Final
+from typing import Optional, Any, Dict, Final, Union
 
 import orjson
 from assertpy import assert_that
 from cloudevents.http import CloudEvent
 from requests import Response
 
-from exceptions.abstract_not_implemented_exception import AbstractNotImplementedException
 from messaging.dtos.cloud_event_schema import CloudEventSchema
 from settings.api_settings import IApiSettings, ApiSettings
 from tests.fixtures.bdd_style_test import BddStyleTest
@@ -17,12 +16,15 @@ from tests.fixtures.webserver_fixture import WebserverFixture
 
 class AbstractEndpointTestCaseBuilder(ABC, BddStyleTest['AbstractEndpointTestCaseBuilder']):
     __API_KEY_HEADER_KEY: Final[str] = 'dapr-api-token'
+    __request_headers: Dict[str, str] = {}
+    __request_payload: str = ''
+    __endpoint_path: str = ''
     _webserver_fixture: WebserverFixture = None
-    _request_headers: Dict[str, str] = {}
-    _request_payload: str = ''
+    _http_response: Optional[Response] = None
 
-    def __init__(self, webserver_fixture: WebserverFixture):
+    def __init__(self, webserver_fixture: WebserverFixture, endpoint_base_path: str):
         self._webserver_fixture = webserver_fixture
+        self.__endpoint_path = endpoint_base_path
 
     def __enter__(self):
         pass
@@ -30,18 +32,24 @@ class AbstractEndpointTestCaseBuilder(ABC, BddStyleTest['AbstractEndpointTestCas
     def __exit__(self, *args, **kwargs):
         self._webserver_fixture.__exit__()
 
-    @abstractmethod
     def when_issuing_get_request(self) -> 'AbstractEndpointTestCaseBuilder':
-        raise AbstractNotImplementedException()
+        print(f"GET {self.__endpoint_path}: {self.__request_payload}")
+        self._http_response = self._webserver_fixture.client.get(
+            self.__endpoint_path,
+            content_type='application/json',
+            headers=self.__request_headers
+        )
+        return self
 
-    @abstractmethod
     def when_issuing_post_request(self) -> 'AbstractEndpointTestCaseBuilder':
-        raise AbstractNotImplementedException()
-
-    @property
-    @abstractmethod
-    def _http_response(self) -> Response:
-        raise AbstractNotImplementedException()
+        print(f"POST {self.__endpoint_path}: {self.__request_payload}")
+        self._http_response = self._webserver_fixture.client.post(
+            self.__endpoint_path,
+            headers=self.__request_headers,
+            data=self.__request_payload,
+            content_type='application/json'
+        )
+        return self
 
     def given_api_key_authentication(self, api_key: Optional[str]) -> 'AbstractEndpointTestCaseBuilder':
         return self.__with_api_settings(ApiSettings(
@@ -55,12 +63,13 @@ class AbstractEndpointTestCaseBuilder(ABC, BddStyleTest['AbstractEndpointTestCas
     def without_api_key_header(self) -> 'AbstractEndpointTestCaseBuilder':
         return self.without_header(self.__API_KEY_HEADER_KEY)
 
-    def with_payload(self, payload: str) -> 'AbstractEndpointTestCaseBuilder':
-        self._request_payload = payload
+    def with_payload(self, payload: Union[str, bytes]) -> 'AbstractEndpointTestCaseBuilder':
+        self.__request_payload = payload
         return self
 
     def then_response_has_status_code(self, status_code: HTTPStatus) -> 'AbstractEndpointTestCaseBuilder':
-        self._assert_response_has_status_code(self._http_response, status_code)
+        assert_that(self._http_response).is_not_none()
+        assert_that(self._http_response.status_code).is_equal_to(status_code)
         return self
 
     def then_response_forbidden(self) -> 'AbstractEndpointTestCaseBuilder':
@@ -72,23 +81,18 @@ class AbstractEndpointTestCaseBuilder(ABC, BddStyleTest['AbstractEndpointTestCas
     def then_response_no_content(self) -> 'AbstractEndpointTestCaseBuilder':
         return self.then_response_has_status_code(HTTPStatus.NO_CONTENT)
 
-    def then_response_payload_equals(self, payload: Any):
+    def then_response_payload_equals(self, payload: Any) -> 'AbstractEndpointTestCaseBuilder':
         response_payload = orjson.loads(self._http_response.text)
         assert_that(response_payload).is_equal_to(payload)
 
     def with_header(self, key: str, value: Optional[str]) -> 'AbstractEndpointTestCaseBuilder':
-        self._request_headers[key] = value
+        self.__request_headers[key] = value
         return self
 
     def without_header(self, key: str) -> 'AbstractEndpointTestCaseBuilder':
-        if key in self._request_headers:
-            self._request_headers.pop(key)
+        if key in self.__request_headers:
+            self.__request_headers.pop(key)
         return self
-
-    @staticmethod
-    def _assert_response_has_status_code(response: Response, status_code: HTTPStatus):
-        assert_that(response).is_not_none()
-        assert_that(response.status_code).is_equal_to(status_code)
 
     @staticmethod
     def _build_cloud_event_payload(data: Any) -> str:

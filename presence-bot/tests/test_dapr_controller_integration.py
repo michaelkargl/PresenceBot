@@ -25,7 +25,7 @@ class TestDaprController(TestCase):
         '65b5d43a-2dd5-4664-96f4-fd3709f244b6'
     ])
     def test_get_subscribe__given_wrong_api_key__forbidden(self, wrong_api_key: Optional[str] = None):
-        self.__test_caseAbstractEndpointTestCaseBuilder_builder \
+        self.__test_case_builder \
             .with_api_key_header(wrong_api_key) \
             .when_issuing_get_request() \
             .then_response_has_status_code(HTTPStatus.FORBIDDEN)
