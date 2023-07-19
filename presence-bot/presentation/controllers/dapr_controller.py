@@ -1,9 +1,12 @@
 from http import HTTPStatus
+from logging import Logger
+from typing import Final
 
 from dependency_injector.wiring import Provide, inject
 from flask.views import MethodView
 from flask_smorest import Blueprint
 
+from logger.logger_factory import ILoggerFactory
 from presentation.auth.ApiKeyAuthentication import require_api_key
 from settings.presence_message_v1_subscription_settings import IPresenceMessageV1SubscriptionSettings, \
     PresenceMessageV1SubscriptionSettings
@@ -16,6 +19,10 @@ blueprint = Blueprint(
 
 @blueprint.route('/subscribe', methods=['GET'])
 class DaprSubscribeEndpoints(MethodView):
+    __logger: Final[Logger]
+
+    def __init__(self, logger_factory: ILoggerFactory = Provide[ILoggerFactory.__name__]):
+        self.__logger = logger_factory.create(DaprSubscribeEndpoints.__name__)
 
     @require_api_key
     @blueprint.response(HTTPStatus.OK)
@@ -34,5 +41,5 @@ class DaprSubscribeEndpoints(MethodView):
                 'route': subscription_settings.endpoint_route
             })
 
-        print(f"Dapr pub/sub is subscribed to: {subscriptions}")
+        self.__logger.debug("Dapr pub/sub is subscribed to: %s", subscriptions)
         return subscriptions, HTTPStatus.OK

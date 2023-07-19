@@ -42,7 +42,7 @@ class Container(containers.DeclarativeContainer):
         "use_cases.presence_cycle_command_handler"
     ])
 
-    LoggerFactory = providers.Singleton(
+    ILoggerFactory = providers.Singleton(
         StdoutLoggerFactory,
         logger_builder=LoggerBuilder(StdoutLoggerConfigurator(logging.DEBUG))
     )
@@ -56,11 +56,11 @@ class Container(containers.DeclarativeContainer):
     _HttpMessagingService = providers.Factory(
         HttpMessagingService,
         settings=Settings,
-        logger=LoggerFactory().create(HttpMessagingService.__name__)
+        logger=ILoggerFactory().create(HttpMessagingService.__name__)
     )
     _LoggingMessagingService = providers.Factory(
         LoggingMessagingService,
-        logger=LoggerFactory().create(LoggingMessagingService.__name__)
+        logger=ILoggerFactory().create(LoggingMessagingService.__name__)
     )
     MessagingService = providers.Selector(
         get_messenger_api_enabled_string,
@@ -71,7 +71,7 @@ class Container(containers.DeclarativeContainer):
     # TODO #18: Migrate to transient service
     PresenceBotService = providers.Singleton(
         PresenceBotService,
-        logger=LoggerFactory().create(PresenceBotService.__name__),
+        logger=ILoggerFactory().create(PresenceBotService.__name__),
         messaging_service=MessagingService,
         message_builder=EmployeeCountMessageBuilder
     )

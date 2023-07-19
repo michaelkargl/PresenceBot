@@ -5,12 +5,14 @@ from flask import Flask, redirect
 from flask_smorest import Api
 from mediatr import Mediator
 from container.containers import Container
+from logger.logger_factory import ILoggerFactory
 from presentation.controllers.presence_controller import blueprint as presence_blueprint
 from presentation.controllers.dapr_controller import blueprint as dapr_blueprint
 from settings.api_settings import IApiSettings
 
 OPENAPI_SWAGGER_UI_PATH: Final[str] = '/swagger'
 API_KEY_HEADER_NAME = 'dapr-api-token'
+
 
 def _register_controllers(api: Api):
     api.register_blueprint(presence_blueprint)
@@ -64,6 +66,7 @@ _register_controllers(webApi)
 
 
 @webApp.route('/', methods=['GET'])
-def index():
-    print('Redirecting...', flush=True)
+@inject
+def index(logger_factory: ILoggerFactory = Provide[ILoggerFactory.__name__]):
+    logger_factory.create(index.__name__).debug('Redirecting...')
     return redirect(OPENAPI_SWAGGER_UI_PATH)

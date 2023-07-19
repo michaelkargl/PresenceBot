@@ -1,12 +1,14 @@
-import base64
+from logging import Logger
+from typing import Any, Dict, Optional, Final
 
 import orjson
-from marshmallow import Schema, fields, post_load, EXCLUDE, validate
-from typing import Any, Dict, Optional, Final, Union
-from cloudevents.http import CloudEvent
 from cloudevents.conversion import to_json
+from cloudevents.http import CloudEvent
+from dependency_injector.wiring import Provide
+from marshmallow import Schema, fields, post_load, EXCLUDE, validate
 
 from exceptions.unsupported_payload_exception import UnsupportedPayloadException
+from logger.logger_factory import ILoggerFactory
 
 
 class CloudEventSchema(Schema):
@@ -18,8 +20,13 @@ class CloudEventSchema(Schema):
     class Meta:
         unknown = EXCLUDE  # Ignore unknown fields
 
+    def __init__(self, logger_factory: ILoggerFactory = Provide[ILoggerFactory.__name__]):
+        super().__init__()
+        self.__logger = logger_factory.create(CloudEventSchema.__name__)
+
     __CLOUD_EVENT_DATA_KEY: Final[str] = 'data'
     __CLOUD_EVENT_BASE64_DATA_KEY: Final[str] = 'base64_data'
+    __logger: Final[Logger]
 
     # Required properties
     id = fields.Str(required=True, validate=validate.Length(min=1))
@@ -38,7 +45,7 @@ class CloudEventSchema(Schema):
 
     @post_load()
     def _to_object(self, event_dict: Dict, **_kwargs):
-        print(f'Converting to CloudEvent: {event_dict}')
+        self.__logger.debug(f'Converting to CloudEvent: %s', event_dict)
         # data is not a cloud event attribute but a separate field, therefore we extract it
         data = self.__extract_data(event_dict)
         return CloudEvent(event_dict, data)
