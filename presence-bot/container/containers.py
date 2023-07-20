@@ -13,7 +13,6 @@ from messaging.logging_messaging_service import LoggingMessagingService
 from presence_bot_service import PresenceBotService
 from settings.settings import import_settings
 
-
 def _load_settings():
     _project_root = os.path.dirname(os.path.dirname(__file__))
     _settings_path = os.path.join(_project_root, '.secrets/presence-bot_secrets.json')
@@ -39,7 +38,8 @@ class Container(containers.DeclarativeContainer):
         "presentation.controllers.presence_controller",
         "presentation.controllers.dapr_controller",
         "presentation.auth.ApiKeyAuthentication",
-        "use_cases.presence_cycle_command_handler"
+        "use_cases.presence_cycle_command_handler",
+        'tests.fixtures.abstract_endpoint_test_case_builder'
     ])
 
     ILoggerFactory = providers.Singleton(

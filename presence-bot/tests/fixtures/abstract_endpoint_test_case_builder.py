@@ -1,13 +1,16 @@
 import uuid
 from abc import ABC
 from http import HTTPStatus
+from logging import Logger
 from typing import Optional, Any, Dict, Final, Union
 
 import orjson
 from assertpy import assert_that
 from cloudevents.http import CloudEvent
+from dependency_injector.wiring import Provide, inject
 from requests import Response
 
+from logger.logger_factory import ILoggerFactory
 from messaging.dtos.cloud_event_schema import CloudEventSchema
 from settings.api_settings import IApiSettings, ApiSettings
 from tests.fixtures.bdd_style_test import BddStyleTest
@@ -16,15 +19,20 @@ from tests.fixtures.webserver_fixture import WebserverFixture
 
 class AbstractEndpointTestCaseBuilder(ABC, BddStyleTest['AbstractEndpointTestCaseBuilder']):
     __API_KEY_HEADER_KEY: Final[str] = 'dapr-api-token'
+    __endpoint_path: Final[str]
+    __logger: Final[Logger]
     __request_headers: Dict[str, str] = {}
     __request_payload: str = ''
-    __endpoint_path: str = ''
     _webserver_fixture: WebserverFixture = None
     _http_response: Optional[Response] = None
 
-    def __init__(self, webserver_fixture: WebserverFixture, endpoint_base_path: str):
+    def __init__(self,
+                 webserver_fixture: WebserverFixture,
+                 endpoint_base_path: str,
+                 logger_factory: ILoggerFactory = Provide[ILoggerFactory.__name__]):
         self._webserver_fixture = webserver_fixture
         self.__endpoint_path = endpoint_base_path
+        self.__logger = logger_factory.create(AbstractEndpointTestCaseBuilder.__name__)
 
     def __enter__(self):
         pass
@@ -33,7 +41,7 @@ class AbstractEndpointTestCaseBuilder(ABC, BddStyleTest['AbstractEndpointTestCas
         self._webserver_fixture.__exit__()
 
     def when_issuing_get_request(self) -> 'AbstractEndpointTestCaseBuilder':
-        print(f"GET {self.__endpoint_path}: {self.__request_payload}")
+        self.__logger.debug('GET %s: %s', self.__endpoint_path, self.__request_payload)
         self._http_response = self._webserver_fixture.client.get(
             self.__endpoint_path,
             content_type='application/json',
@@ -42,7 +50,7 @@ class AbstractEndpointTestCaseBuilder(ABC, BddStyleTest['AbstractEndpointTestCas
         return self
 
     def when_issuing_post_request(self) -> 'AbstractEndpointTestCaseBuilder':
-        print(f"POST {self.__endpoint_path}: {self.__request_payload}")
+        self.__logger.debug('POST %s: %s', self.__endpoint_path, self.__request_payload)
         self._http_response = self._webserver_fixture.client.post(
             self.__endpoint_path,
             headers=self.__request_headers,
