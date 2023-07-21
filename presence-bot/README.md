@@ -7,7 +7,6 @@
 1. Running Presence API
 1. Running Messenger
 
-
 ## Configuration
 
 Configuration is done in cascading  layers. If a value can't be found, the layer below is questioned.
@@ -16,6 +15,13 @@ Configuration is done in cascading  layers. If a value can't be found, the layer
 1. Configuration file (.secrets)
 
 > The `.secrets folder is explicitly gitignored to prevent accidental leakage of credentials. You can use the provided template to configure
+
+### Enabling / Disabling
+
+Some parts of the system can be enabled/disabled by setting the
+appropriate `Enabling` configuration value. By disabling a service
+it is replaced with a fake that does not depend on external
+dependencies.
 
 ## Startup
 
@@ -50,7 +56,8 @@ multiplatform, the shell of choice is powershell
 
 ## Health
 
-The presence-bot is a background-service which does not expose any endpoints. Here, all we can really do at the moment is to analyze the logs produced during execution.
+~~The presence-bot is a background-service which does not expose any endpoints. Here, all we can really do at the moment is to analyze the logs produced during execution.~~
+TBD
 
 ```sh
 tail -n100 ../log_week_??.log

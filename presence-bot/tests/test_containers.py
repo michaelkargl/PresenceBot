@@ -11,3 +11,9 @@ class TestContainer(TestCase):
 
     def test_PresenceBotService_succeeds(self):
         self._container.PresenceBotService()
+
+    def test_LoggingMessagingService_succeeds(self):
+        self._container._LoggingMessagingService()
+
+    def test_HttpMessagingService_succeeds(self):
+        self._container._HttpMessagingService()

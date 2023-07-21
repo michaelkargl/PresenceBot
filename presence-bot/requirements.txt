@@ -1,4 +1,4 @@
-Flask
+flask
 python-configuration
 requests
 kpn-senml ~= 1.0.0
@@ -11,3 +11,5 @@ coverage
 flake8
 flask-smorest
 marshmallow
+assertpy
+cloudevents

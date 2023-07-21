@@ -1,13 +1,29 @@
 from typing import Optional
 from config import Configuration, ConfigurationSet, config_from_env, config_from_json
 from settings.presence_bot_settings import IPresenceBotSettings
+from settings.api_settings import IMessengerApiSettings, IApiSettings, ApiSettings
+from settings.presence_message_v1_subscription_settings import IPresenceMessageV1SubscriptionSettings, \
+    PresenceMessageV1SubscriptionSettings
 
 
-class ISettings(IPresenceBotSettings):
-    pass
+class ISettings(
+    IPresenceBotSettings,
+    IMessengerApiSettings,
+    IPresenceMessageV1SubscriptionSettings,
+    IApiSettings
+):
+    @property
+    def presence_message_v1_subscription(self) -> IPresenceMessageV1SubscriptionSettings:
+        pass
+
+    @property
+    def api_settings(self) -> IApiSettings:
+        pass
 
 
-# TODO: Fix property casing
+# TODO #27: Modularize settings analogue to presence_message_v1_subscription
+# TODO #27: Fix property casings and spellings
+# TODO #27: Clean out unused settings
 class Settings(ISettings):
     _configuration: Configuration
 
@@ -15,43 +31,59 @@ class Settings(ISettings):
         self._configuration = configuration
 
     @property
-    def clientSecret(self):
+    def clientSecret(self) -> str:
         return self._configuration.get_str("ClientSecret")
 
     @property
-    def dailyLimit(self):
+    def dailyLimit(self) -> int:
         return self._configuration.get_int('PresenceBot.DailyLimit')
 
     @property
-    def warningThreshold(self):
+    def warningThreshold(self) -> float:
         return self._configuration.get_float('PresenceBot.WarningThreshold')
 
     @property
-    def detectionCycleIntervalSeconds(self):
+    def detectionCycleIntervalSeconds(self) -> float:
         return self._configuration.get_float('PresenceBot.DetectionCycleIntervalSeconds')
 
     @property
-    def presence_api_base_url(self):
+    def presence_api_base_url(self) -> str:
         return self._configuration.get_str('Api.PresenceApi.BaseUrl')
 
     @property
-    def presence_api_endpoint_get_employee_count(self):
+    def presence_api_endpoint_get_employee_count(self) -> str:
         return self._configuration.get_str('Api.PresenceApi.Actions.GetEmployeeCount')
 
     @property
-    def presence_api_max_retry_count(self):
+    def presence_api_max_retry_count(self) -> int:
         return self._configuration.get_int('Api.PresenceApi.MaxRetryCount')
 
     @property
-    def accessSystemErrorRetryIntervalSeconds(self):
+    def accessSystemErrorRetryIntervalSeconds(self) -> float:
         return self._configuration.get_float('Api.PresenceApi.ErrorRetryIntervalSeconds')
 
     @property
-    def messenger_api_base_url(self): return self._configuration.get_str('Api.MessengerApi.BaseUrl');
+    def messenger_api_enabled(self) -> bool:
+        return self._configuration.get_bool('Api.MessengerApi.Enabled')
 
     @property
-    def messenger_api_method_send_message(self): return self._configuration.get_str(
-        'Api.MessengerApi.Resource.SendMessage');
+    def messenger_api_base_url(self) -> str:
+        return self._configuration.get_str('Api.MessengerApi.BaseUrl')
+
+    @property
+    def messenger_api_method_send_message(self) -> str:
+        return self._configuration.get_str('Api.MessengerApi.Resource.SendMessage')
+
+    @property
+    def presence_message_v1_subscription(self) -> IPresenceMessageV1SubscriptionSettings:
+        section = self._configuration.get_dict('PresenceMessageV1Subscription')
+        return PresenceMessageV1SubscriptionSettings(**section)
+
+    # TODO #27: refactor app to inject IApiSettings instead of the properties above
+    @property
+    def api_settings(self) -> IApiSettings:
+        section = self._configuration.get_dict(ApiSettings.__name__)
+        return ApiSettings(**section)
 
 
 def import_settings(secrets_json_path: str, env_var_prefix: Optional[str] = None,

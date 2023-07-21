@@ -34,7 +34,7 @@ class PresenceBotService(IPresenceBotService):
 
     def trigger_presence_bot(self, date: date, employee_count: int):
         if self._is_new_day(date):
-            self._logger.info("A new day has started!")
+            self._logger.info(f"A new day has started: {date}")
             self._date = date
             self._reset_state()
 

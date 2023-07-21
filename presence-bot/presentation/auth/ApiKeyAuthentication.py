@@ -2,16 +2,14 @@ from copy import deepcopy
 from functools import wraps
 from http import HTTPStatus
 from typing import Callable
-
 from dependency_injector.wiring import Provide, inject
 from flask import request, jsonify
-from container.containers import Container
-from settings.settings import ISettings
+from settings.api_settings import IApiSettings
 
 
 @inject
-def _validate_api_key(api_key: str, settings: ISettings = Provide[Container.Settings]) -> bool:
-    return api_key and api_key == settings.clientSecret
+def _validate_api_key(api_key: str, settings: IApiSettings = Provide[IApiSettings.__name__]) -> bool:
+    return api_key and api_key == settings.api_key
 
 
 # Authentication is not supported by flask-smorest by default
@@ -30,7 +28,7 @@ def _openapi_apikey_decorator(decorator: Callable, decoratee: Callable):
 def require_api_key(decoratee: Callable):
     @wraps(decoratee)
     def http_apikey_decorator(*args, **kwargs):
-        api_key = request.headers.get('X-API-Key')
+        api_key = request.headers.get('dapr-api-token')
         if not _validate_api_key(api_key):
             return jsonify({'error': 'API key is invalid'}), HTTPStatus.FORBIDDEN
         return decoratee(*args, **kwargs)

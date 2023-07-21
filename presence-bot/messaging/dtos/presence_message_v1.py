@@ -2,9 +2,9 @@ import datetime
 
 
 class PresenceMessageV1:
-    date: datetime.date
-    count: int
+    time: datetime.datetime
+    presence_count: int
 
-    def __init__(self, date: datetime.date, count: int):
-        self.date = date
-        self.count = count
+    def __init__(self, time: datetime.date, presence_count: int):
+        self.time = time
+        self.presence_count = presence_count
