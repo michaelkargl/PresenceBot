@@ -1,27 +1,22 @@
 from typing import Final
-
 from dependency_injector.wiring import Provide, inject
 from flask import Flask, redirect
 from flask_smorest import Api
 from mediatr import Mediator
 from container.containers import Container
 from logger.logger_factory import ILoggerFactory
-from presentation.controllers.presence_controller import BLUEPRINT as presence_blueprint
-from presentation.controllers.dapr_controller import BLUEPRINT as dapr_blueprint
+from presence_app import PresenceApp
+from presentation.controllers.presence_controller import BLUEPRINT as PRESENCE_BLUEPRINT
+from presentation.controllers.dapr_controller import BLUEPRINT as DAPR_BLUEPRINT
 from settings.api_settings import IApiSettings
 
+# TODO: move this into api settings analogue to api_settings.api_key_header
 OPENAPI_SWAGGER_UI_PATH: Final[str] = '/swagger'
-API_KEY_HEADER_NAME = 'dapr-api-token'
 
 
 def _register_controllers(api: Api):
-    api.register_blueprint(presence_blueprint)
-    api.register_blueprint(dapr_blueprint)
-
-
-def _setup_dependency_injection(application):
-    application.container = Container()
-    return application.container
+    api.register_blueprint(PRESENCE_BLUEPRINT)
+    api.register_blueprint(DAPR_BLUEPRINT)
 
 
 def _register_usecases(mediator: Mediator):
@@ -29,10 +24,15 @@ def _register_usecases(mediator: Mediator):
     mediator.register_handler(PresenceCycleCommandHandler)
 
 
+def _setup_dependency_injection():
+    container = Container()
+    _register_usecases(container.Mediator())
+    return container
+
+
 def _create_application() -> Flask:
-    application = Flask(__name__)
-    _setup_dependency_injection(application)
-    _register_usecases(application.container.Mediator())
+    container = _setup_dependency_injection()
+    application = PresenceApp(__name__, container)
     return application
 
 
