@@ -10,8 +10,17 @@ Param(
     [string] $ApiKey = 'bf936821-e9a5-4b88-a581-00d5bd08c025',
 # --------------------------------------------------------
     [Parameter()]
-    [uri] $Uri = 'http://localhost:5000/presence/'
+    [uri] $Uri = 'http://localhost:5000/presence/',
+# --------------------------------------------------------
+    [Parameter()]
+    [uri] $PubSubName = 'pubsub-mqtt',
+# --------------------------------------------------------
+    [Parameter()]
+    [uri] $Topic = 'presence_bot/presence'
 )
+
+
+Set-Variable -Scope 'Script' -Option Constant -Name 'ApiKeyHeader' -Value 'dapr-api-token'
 
 
 Function New-CloudEvent
@@ -59,8 +68,9 @@ Function Send-PresenceTestData
         [object] $Content
     )
 
+    
     $Content | Invoke-WebRequest -Uri $Uri -Method Post -Headers @{
-        'dapr-api-token' = $ApiKey
+        $ApiKeyHeader = $ApiKey
     } -ContentType 'application/json'
 }
 
@@ -68,8 +78,8 @@ Function Send-PresenceTestData
 1..$Count | ForEach-Object {
     $PresenceCount = Get-Random -Minimum 0 -Maximum 10
     $Message = New-CloudEvent -Data $PresenceCount `
-                              -PubSubName 'pubsub-mqtt' `
-                              -Topic 'presence_bot/presence' `
+                              -PubSubName $PubSubName `
+                              -Topic $Topic `
                               | ConvertTo-Json -Compress
     Write-Debug "Sending message: $Message"
     $Message | Send-PresenceTestData -Uri $Uri -ApiKey $ApiKey
