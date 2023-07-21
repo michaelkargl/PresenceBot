@@ -11,13 +11,13 @@ from presentation.auth.ApiKeyAuthentication import require_api_key
 from settings.presence_message_v1_subscription_settings import IPresenceMessageV1SubscriptionSettings, \
     PresenceMessageV1SubscriptionSettings
 
-blueprint = Blueprint(
+BLUEPRINT: Final[Blueprint] = Blueprint(
     'dapr_controller',
     __name__,
     url_prefix='/dapr')
 
 
-@blueprint.route('/subscribe', methods=['GET'])
+@BLUEPRINT.route('/subscribe', methods=['GET'])
 class DaprSubscribeEndpoints(MethodView):
     __logger: Final[Logger]
 
@@ -25,7 +25,7 @@ class DaprSubscribeEndpoints(MethodView):
         self.__logger = logger_factory.create(DaprSubscribeEndpoints.__name__)
 
     @require_api_key
-    @blueprint.response(HTTPStatus.OK)
+    @BLUEPRINT.response(HTTPStatus.OK)
     @inject
     def get(
             self,

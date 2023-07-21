@@ -33,11 +33,13 @@ When injecting dependencies using the `Provide[T]` pattern, always:
 
 1. decorate the providing function with the _[@inject]_ attribute
    - Sometimes it seems to work without, yet since `@inject` is a [documented 
-     hard requirement][@inject], we shouldn't provoke ugly ugly bugs on container level
+     hard requirement][@inject], we shouldn't provoke ugly-ugly bugs on container level
    - Every python module injecting a service using `Provide[T]` needs to be
      registered in the container. Essentialy `@inject` is a marker that a 
-     new registration in the containers _[WiringConfiguration]_ is required.  
-2. Do not use Container references as type `T` but use type name references instead
+     new registration in the containers _[WiringConfiguration]_ is required.
+1. always place [@inject] before any other attribute / closest to the function header
+   - This is a requirement of the library itself 
+1. Do not use Container references as type `T` but use type name references instead
    - This hard-wires the function directly to a concrete implementation of the
      container
 

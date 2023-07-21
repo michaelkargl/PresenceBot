@@ -1,6 +1,6 @@
 from assertpy import assert_that
 
-from presentation.controllers.dapr_controller import blueprint as dapr_blueprint
+from presentation.controllers.dapr_controller import BLUEPRINT as DAPR_BLUEPRINT
 from settings.presence_message_v1_subscription_settings import PresenceMessageV1SubscriptionSettings
 from tests.fixtures.abstract_endpoint_test_case_builder import AbstractEndpointTestCaseBuilder
 from tests.fixtures.webserver_fixture import WebserverFixture
@@ -8,7 +8,7 @@ from tests.fixtures.webserver_fixture import WebserverFixture
 
 class DaprSubscribeControllerTestCaseBuilder(AbstractEndpointTestCaseBuilder):
     def __init__(self, webserver_fixture: WebserverFixture):
-        super().__init__(webserver_fixture, f"{dapr_blueprint.url_prefix}/subscribe")
+        super().__init__(webserver_fixture, f"{DAPR_BLUEPRINT.url_prefix}/subscribe")
 
     def with_presence_message_v1_subscription_enabled(self, enabled: bool):
         """:returns DaprSubscribeControllerTestCaseBuilder"""

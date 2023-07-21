@@ -1,9 +1,7 @@
 from copy import deepcopy
 from functools import wraps
 from http import HTTPStatus
-from typing import Callable, Optional, Any, Tuple
-
-import orjson
+from typing import Callable, Optional, Tuple
 from dependency_injector.wiring import Provide, inject
 from flask import request, jsonify, Response
 from requests import Request

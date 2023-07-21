@@ -1,12 +1,12 @@
 from typing import Optional, Final
 
 from messaging.messaging_service import IMessagingService
-from presentation.controllers.presence_controller import blueprint as presence_blueprint
+from presentation.controllers.presence_controller import BLUEPRINT as PRESENCE_BLUEPRINT
 from settings.api_settings import IApiSettings
 from tests.fixtures.abstract_endpoint_test_case_builder import AbstractEndpointTestCaseBuilder
 from tests.fixtures.webserver_fixture import WebserverFixture
 
-_PRESENCE_ENDPOINT_PATH: Final[str] = f"{presence_blueprint.url_prefix}/"
+_PRESENCE_ENDPOINT_PATH: Final[str] = f"{PRESENCE_BLUEPRINT.url_prefix}/"
 
 
 class PresenceControllerTestCaseBuilder(AbstractEndpointTestCaseBuilder):

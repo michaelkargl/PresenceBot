@@ -6,8 +6,8 @@ from flask_smorest import Api
 from mediatr import Mediator
 from container.containers import Container
 from logger.logger_factory import ILoggerFactory
-from presentation.controllers.presence_controller import blueprint as presence_blueprint
-from presentation.controllers.dapr_controller import blueprint as dapr_blueprint
+from presentation.controllers.presence_controller import BLUEPRINT as presence_blueprint
+from presentation.controllers.dapr_controller import BLUEPRINT as dapr_blueprint
 from settings.api_settings import IApiSettings
 
 OPENAPI_SWAGGER_UI_PATH: Final[str] = '/swagger'
