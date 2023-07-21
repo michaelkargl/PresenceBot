@@ -1,9 +1,7 @@
 import logging
 import os
-
 import mediatr
 from dependency_injector import containers, providers
-
 from logger.logger_builder import LoggerBuilder
 from logger.stdout_logger_configurator import StdoutLoggerConfigurator
 from logger.stdout_logger_factory import StdoutLoggerFactory
@@ -38,8 +36,7 @@ class Container(containers.DeclarativeContainer):
         "presentation.controllers.presence_controller",
         "presentation.controllers.dapr_controller",
         "presentation.auth.ApiKeyAuthentication",
-        "use_cases.presence_cycle_command_handler",
-        'tests.fixtures.abstract_endpoint_test_case_builder'
+        "use_cases.presence_cycle_command_handler"
     ])
 
     ILoggerFactory = providers.Singleton(

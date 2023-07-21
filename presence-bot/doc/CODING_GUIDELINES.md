@@ -1,6 +1,8 @@
 # Coding Guidelines
 
-## Imports
+## Python
+
+### Imports
 
 Order imports by complexity and group them logically if possible
 
@@ -11,13 +13,13 @@ import datetime
 from http import HTTPStatus
 ```
 
-### importing protected members
+#### importing protected members
 
 * Do not import protected members from other modules (they are protected for a reason)
 * Importing protected members is acceptable from within unit tests
     * Avoid it if possible and use sparingly
 
-### Constants
+#### Constants
 
 See [pep-0008-constants]
 
@@ -26,7 +28,7 @@ See [pep-0008-constants]
 
 [pep-0008-constants]: https://peps.python.org/pep-0008/#constants
 
-## Dependency Injection
+### Dependency Injection
 
 We use the [dependency_injector] library for constructor or parameter injection.
 When injecting dependencies using the `Provide[T]` pattern, always:
@@ -43,14 +45,14 @@ When injecting dependencies using the `Provide[T]` pattern, always:
    - This hard-wires the function directly to a concrete implementation of the
      container
 
-# Don't
+#### Don't
 
 ```python
 def __make_shake(shaker = Provide[Container.BananaShaker3000Service]) -> Shake:
     return shaker.shake(Banana(), Champignon())
 ```
 
-# Do
+#### Do
 
 ```python
 @inject
@@ -64,7 +66,7 @@ def __make_shake(shaker = Provide[BananaShaker3000Service.__name__]) -> Shake:
 [@inject]: https://python-dependency-injector.ets-labs.org/wiring.html#decorator-inject
 [WiringConfiguration]: https://python-dependency-injector.ets-labs.org/wiring.html#wiring-configuration
 
-## Accessibility
+### Accessibility
 
 Prefix `private` resources (members, functions, methods, ...)
 with two underscores `__`:
@@ -79,13 +81,13 @@ class Fruit:
         pass
 ```
 
-## Constructors
+### Constructors
 
 If passing resources via constructor, declare and
 properly type class members and assign them in the
 constructor.
 
-### Do
+#### Do
 
 ```python
 class Fruit:
@@ -95,10 +97,18 @@ class Fruit:
         self._color = color
 ```
 
-### Don't
+#### Don't
 
 ```python
 class Fruit:
     def __init__(self, color: Color):
         self._color = color
 ```
+
+
+## Powershell
+
+### Code Doc
+
+1. Every public / user facing powershell function must have `Get-Help` code documentation
+2. For private functions it is _recommended_ to include _at least_ a `SYNOPSIS`/`DESCRIPTION`

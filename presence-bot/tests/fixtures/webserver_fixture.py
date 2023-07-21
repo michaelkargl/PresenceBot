@@ -1,3 +1,5 @@
+from logging import Logger
+
 from application import webApp
 from container.containers import Container
 from flask.testing import FlaskClient
@@ -10,10 +12,13 @@ class WebserverFixture:
     def __init__(self):
         webApp.testing = True
         self.client = webApp.test_client()
-        self.client.container = self.container = Container()
+        self.container = self.container = Container()
 
     def __enter__(self):
         return self
 
     def __exit__(self, *args, **kwargs):
         self.client.__exit__(None, None, None)
+
+    def resolve_logger(self, context_name: str) -> Logger:
+        return self.container.ILoggerFactory().create(context_name)

@@ -7,10 +7,8 @@ from typing import Optional, Any, Dict, Final, Union
 import orjson
 from assertpy import assert_that
 from cloudevents.http import CloudEvent
-from dependency_injector.wiring import Provide, inject
 from requests import Response
 
-from logger.logger_factory import ILoggerFactory
 from messaging.dtos.cloud_event_schema import CloudEventSchema
 from settings.api_settings import IApiSettings, ApiSettings
 from tests.fixtures.bdd_style_test import BddStyleTest
@@ -19,6 +17,7 @@ from tests.fixtures.webserver_fixture import WebserverFixture
 
 class AbstractEndpointTestCaseBuilder(ABC, BddStyleTest['AbstractEndpointTestCaseBuilder']):
     __API_KEY_HEADER_KEY: Final[str] = 'dapr-api-token'
+    __DUMMY_OPENAPI_UI_PATH: Final[str] = '/dummy-ui'
     __endpoint_path: Final[str]
     __logger: Final[Logger]
     __request_headers: Dict[str, str] = {}
@@ -29,10 +28,10 @@ class AbstractEndpointTestCaseBuilder(ABC, BddStyleTest['AbstractEndpointTestCas
     def __init__(self,
                  webserver_fixture: WebserverFixture,
                  endpoint_base_path: str,
-                 logger_factory: ILoggerFactory = Provide[ILoggerFactory.__name__]):
+                 logger: Logger):
         self._webserver_fixture = webserver_fixture
         self.__endpoint_path = endpoint_base_path
-        self.__logger = logger_factory.create(AbstractEndpointTestCaseBuilder.__name__)
+        self.__logger = logger
 
     def __enter__(self):
         pass
@@ -62,7 +61,8 @@ class AbstractEndpointTestCaseBuilder(ABC, BddStyleTest['AbstractEndpointTestCas
     def given_api_key_authentication(self, api_key: Optional[str]) -> 'AbstractEndpointTestCaseBuilder':
         return self.__with_api_settings(ApiSettings(
             api_key,
-            self.__API_KEY_HEADER_KEY
+            self.__API_KEY_HEADER_KEY,
+            self.__DUMMY_OPENAPI_UI_PATH
         ))
 
     def with_api_key_header(self, api_key: Optional[str]) -> 'AbstractEndpointTestCaseBuilder':

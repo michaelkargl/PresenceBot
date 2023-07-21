@@ -13,7 +13,6 @@ INVALID_API_KEY_PROVIDED_ERROR_MESSAGE = 'The provided API key is invalid.'
 
 
 @inject
-@inject
 def __api_key_defined(req: Request, settings: IApiSettings = Provide[IApiSettings.__name__]) -> bool:
     return req.headers.get(settings.api_key_header) is not None
 

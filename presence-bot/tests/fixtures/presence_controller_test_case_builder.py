@@ -13,7 +13,12 @@ class PresenceControllerTestCaseBuilder(AbstractEndpointTestCaseBuilder):
     __api_settings: Optional[IApiSettings] = None
 
     def __init__(self, webserver_fixture: WebserverFixture):
-        super().__init__(webserver_fixture, _PRESENCE_ENDPOINT_PATH)
+        logger = webserver_fixture.resolve_logger(PresenceControllerTestCaseBuilder.__name__)
+        super().__init__(
+            webserver_fixture,
+            _PRESENCE_ENDPOINT_PATH,
+            logger
+        )
 
     def with_presence_message_payload(self, presence_count: int) -> 'PresenceControllerTestCaseBuilder':
         payload = self._build_cloud_event_payload(presence_count)

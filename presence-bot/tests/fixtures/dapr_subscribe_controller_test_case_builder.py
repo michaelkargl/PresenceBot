@@ -8,7 +8,12 @@ from tests.fixtures.webserver_fixture import WebserverFixture
 
 class DaprSubscribeControllerTestCaseBuilder(AbstractEndpointTestCaseBuilder):
     def __init__(self, webserver_fixture: WebserverFixture):
-        super().__init__(webserver_fixture, f"{DAPR_BLUEPRINT.url_prefix}/subscribe")
+        logger = webserver_fixture.resolve_logger(DaprSubscribeControllerTestCaseBuilder.__name__)
+        super().__init__(
+            webserver_fixture,
+            f"{DAPR_BLUEPRINT.url_prefix}/subscribe",
+            logger
+        )
 
     def with_presence_message_v1_subscription_enabled(self, enabled: bool):
         """:returns DaprSubscribeControllerTestCaseBuilder"""

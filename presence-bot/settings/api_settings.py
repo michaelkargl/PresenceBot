@@ -15,10 +15,12 @@ class IPresenceApiSettings:
 class IApiSettings:
     api_key_header: str
     api_key: str
+    openapi_ui_path: str
 
 
 class ApiSettings(IApiSettings):
 
-    def __init__(self, api_key: str, api_key_header: str):
+    def __init__(self, api_key: str, api_key_header: str, openapi_ui_path: str):
         self.api_key = api_key
         self.api_key_header = api_key_header
+        self.openapi_ui_path = openapi_ui_path

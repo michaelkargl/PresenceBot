@@ -43,7 +43,7 @@ def _create_api(application: Flask, api_settings: IApiSettings = Provide[IApiSet
     application.config['OPENAPI_VERSION'] = '3.0.2'
     application.config['OPENAPI_URL_PREFIX'] = '/'
     application.config['OPENAPI_JSON_PATH'] = 'openapi.json'
-    application.config['OPENAPI_SWAGGER_UI_PATH'] = OPENAPI_SWAGGER_UI_PATH
+    application.config['OPENAPI_SWAGGER_UI_PATH'] = api_settings.openapi_ui_path
     application.config['OPENAPI_SWAGGER_UI_URL'] = 'https://cdn.jsdelivr.net/npm/swagger-ui-dist/'
     # https://swagger.io/docs/specification/authentication/api-keys/
     application.config['API_SPEC_OPTIONS'] = {
