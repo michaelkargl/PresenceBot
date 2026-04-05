@@ -4,6 +4,7 @@ from messaging.message_builder import IMessageBuilder
 from messaging.employee_count_message_builder import EmployeeCountMessageBuilder
 from kpn_senml import SenmlPack
 
+
 class EmployeeCountMessageBuilderTest(unittest.TestCase):
     messageBuilder: IMessageBuilder = None
     employeeCount: int = -1
@@ -35,7 +36,6 @@ class EmployeeCountMessageBuilderTest(unittest.TestCase):
 
     def _when_buildingMessage(self):
         self.message = self.messageBuilder.build(self.employeeCount)
-        print(f"Built message {self.message}")
 
     def _then_messageNotEmpty(self):
         self.assertIsNotNone(self.message)

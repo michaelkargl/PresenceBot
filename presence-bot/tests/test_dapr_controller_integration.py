@@ -6,11 +6,9 @@ from parameterized import parameterized
 from tests.fixtures.dapr_subscribe_controller_test_case_builder import DaprSubscribeControllerTestCaseBuilder
 from tests.fixtures.webserver_fixture import WebserverFixture
 
-Enabled = True
-Disabled = False
-
-
 class TestDaprController(TestCase):
+    __ENABLED: Final[bool] = True
+    __DISABLED: Final[bool] = False
     __API_KEY: Final[str] = 'correct_api_key'
     __test_case_builder: DaprSubscribeControllerTestCaseBuilder
 
@@ -41,8 +39,8 @@ class TestDaprController(TestCase):
 
     @parameterized.expand([
         # parameterized works only if executing the entire test class
-        (Enabled, 1),
-        (Disabled, 0)
+        (__ENABLED, 1),
+        (__DISABLED, 0)
     ])
     def test_get_subscribe__includes_enabled_subscriptions_only(
             self,

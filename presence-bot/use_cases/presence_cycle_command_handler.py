@@ -1,7 +1,6 @@
 from dependency_injector.wiring import Provide
 from mediatr import Mediator
-from container.containers import Container
-from presence_bot_service import IPresenceBotService
+from presence_bot_service import IPresenceBotService, PresenceBotService
 from use_cases.presence_cycle_command import PresenceCycleCommand
 
 
@@ -11,7 +10,7 @@ class PresenceCycleCommandHandler:
 
     def __init__(
             self,
-            presence_bot_service: IPresenceBotService = Provide[Container.PresenceBotService],
+            presence_bot_service: IPresenceBotService = Provide[PresenceBotService.__name__],
     ):
         self._presence_bot_service = presence_bot_service
     
